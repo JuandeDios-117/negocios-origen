@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Quieres ser mi novia?</title>
+
+  <audio id="music" autoplay loop>
+    <source src="latidos.mp3" type="audio/mpeg" />
+  </audio>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffb7d5, #ffd6ec);
+      text-align: center;
+      padding: 50px;
+    }
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      width: 90%;
+      max-width: 400px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #d63384;
+      margin-bottom: 20px;
+    }
+    p {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      color: #555;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 25px;
+      font-size: 1.1rem;
+      border-radius: 20px;
+      text-decoration: none;
+      background: #ff4fa3;
+      color: white;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #e63e90;
+    }
+
+    @keyframes latido {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .latido {
+      animation: latido 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="card latido">
+    <h1>💖 ¿Quieres ser mi novia? 💖</h1>
+    <p>Eres una persona increíble y me haces muy feliz. ¿Te gustaría dar este paso conmigo?</p>
+    <a class="btn" href="#">Sí, quiero 💕</a>
+  </div>
+</body>
+</html>
