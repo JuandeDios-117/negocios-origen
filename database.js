@@ -29,7 +29,7 @@ async function initDB() {
     )
   `);
 
-  // Censo general de negocios (price = Precio mensual en XP, capital = Caja en $)
+  // Censo general de negocios
   await db.execute(`
     CREATE TABLE IF NOT EXISTS businesses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +40,11 @@ async function initDB() {
       owner_discord_id TEXT DEFAULT '',
       renewal_date TEXT DEFAULT '',
       manual_available INTEGER NOT NULL DEFAULT 1,
+      portal_active INTEGER NOT NULL DEFAULT 1,
+      business_type TEXT DEFAULT 'Sin categoría',
+      discord_role_id TEXT DEFAULT '',
+      category_id TEXT DEFAULT '',
+      sub_bosses_json TEXT NOT NULL DEFAULT '[]',
       encargado_user_id INTEGER DEFAULT NULL,
       boss_role_id TEXT DEFAULT '',
       worker_role_id TEXT DEFAULT '',
@@ -63,7 +68,7 @@ async function initDB() {
     )
   `);
 
-  // Productos / servicios de la calculadora de cada negocio (Ajustes)
+  // Productos / servicios de la calculadora de cada negocio
   await db.execute(`
     CREATE TABLE IF NOT EXISTS business_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,7 +81,7 @@ async function initDB() {
     )
   `);
 
-  // Historial de ventas registradas desde la calculadora de cada negocio
+  // Historial de ventas
   await db.execute(`
     CREATE TABLE IF NOT EXISTS business_sales (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,7 +99,7 @@ async function initDB() {
     )
   `);
 
-  // Solicitudes de eventos enviadas desde cada negocio hacia Administración -> Eventos
+  // Solicitudes de eventos enviadas a Administración -> Eventos
   await db.execute(`
     CREATE TABLE IF NOT EXISTS business_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +138,7 @@ async function initDB() {
     )
   `);
 
-  // Auditoría detallada con opción de revertir
+  // Auditoría detallada
   await db.execute(`
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -152,15 +157,20 @@ async function initDB() {
     )
   `);
 
-  // Migración segura para bases de datos ya creadas en Turso
   const safeMigrations = [
-    'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0'
+    'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0',
+    'ALTER TABLE businesses ADD COLUMN portal_active INTEGER NOT NULL DEFAULT 1',
+    "ALTER TABLE businesses ADD COLUMN business_type TEXT DEFAULT 'Sin categoría'",
+    "ALTER TABLE businesses ADD COLUMN discord_role_id TEXT DEFAULT ''",
+    "ALTER TABLE businesses ADD COLUMN category_id TEXT DEFAULT ''",
+    "ALTER TABLE businesses ADD COLUMN sub_bosses_json TEXT NOT NULL DEFAULT '[]'"
   ];
+
   for (const sql of safeMigrations) {
     try {
       await db.execute(sql);
     } catch {
-      // Ya existe la columna
+      // Columna ya existente
     }
   }
 

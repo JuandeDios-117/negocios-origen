@@ -18,7 +18,6 @@
       --text: #f4f4f5;
       --muted: #8b8b96;
       --muted-2: #5a5a66;
-      --white: #ffffff;
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --blue: #38bdf8;
@@ -54,13 +53,11 @@
     .muted { color: var(--muted); font-size: 0.84rem; }
     .text-center { text-align: center; }
 
-    /* SCROLLBAR */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #09090c; }
     ::-webkit-scrollbar-thumb { background: #262630; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: #3b3b4a; }
 
-    /* BUTTONS */
     .btn {
       border: 1px solid var(--border);
       background: var(--card-2);
@@ -103,10 +100,10 @@
     .btn-purple { background: var(--purple-bg); color: #f0abfc; border-color: rgba(232, 121, 249, 0.42); }
     .btn-purple:hover { background: rgba(232, 121, 249, 0.24); }
 
-    /* INPUTS */
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-group label { font-size: 0.79rem; font-weight: 600; color: #d4d4d8; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .form-group label { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #d4d4d8; }
+    .form-hint { font-size: 0.73rem; color: var(--muted); line-height: 1.4; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 
     input, select, textarea {
       background: var(--input);
@@ -119,11 +116,53 @@
       width: 100%;
       transition: border-color 0.15s;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: rgba(255, 255, 255, 0.35);
+    input:focus, select:focus, textarea:focus { border-color: rgba(255, 255, 255, 0.35); }
+
+    /* SWITCH TOGGLE */
+    .toggle-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #27272f; transition: 0.2s; border-radius: 99px;
+      border: 1px solid var(--border-strong);
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background-color: #a1a1aa; transition: 0.2s; border-radius: 50%;
+    }
+    .switch input:checked + .slider { background-color: #fff; border-color: #fff; }
+    .switch input:checked + .slider:before { transform: translateX(20px); background-color: #09090b; }
+
+    .adv-box {
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
+      padding-top: 16px;
+    }
+    .adv-head {
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; margin-bottom: 14px;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
     }
 
-    /* PILLS / BADGES */
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 3px 9px; border-radius: 6px;
@@ -149,100 +188,48 @@
       color: #fecaca; padding: 10px 13px; border-radius: 10px; font-size: 0.83rem; margin-bottom: 16px;
     }
 
-    /* ========================
-       1. LOGIN & SELECTOR SCREEN
-       ======================== */
-    .center-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
+    /* LOGIN & SELECTOR */
+    .center-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
 
     .auth-box {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 36px 30px;
-      text-align: center;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 36px 30px; text-align: center; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
     }
-
     .auth-logo {
       width: 72px; height: 72px; border-radius: 18px; object-fit: cover;
       border: 1px solid var(--border-strong); margin: 0 auto 18px; display: block; background: #000;
     }
 
-    .selector-wrap {
-      width: 100%;
-      max-width: 640px;
-    }
-
-    .selector-head {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 26px;
-    }
-
+    .selector-wrap { width: 100%; max-width: 640px; }
+    .selector-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
     .selector-avatar {
       width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
       border: 2px solid rgba(255, 255, 255, 0.16); background: #18181f;
     }
-
     .selector-greet {
       font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em;
       text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
     }
+    .selector-title { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
 
-    .selector-title {
-      font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; color: #fff;
-    }
-
-    .dest-list {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      margin-bottom: 26px;
-    }
-
+    .dest-list { display: flex; flex-direction: column; gap: 13px; margin-bottom: 26px; }
     .dest-card {
-      width: 100%;
-      background: rgba(17, 17, 21, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      color: var(--text);
-      text-align: left;
-      transition: 0.18s ease;
+      width: 100%; background: rgba(17, 17, 21, 0.92); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; cursor: pointer; color: var(--text); text-align: left; transition: 0.18s ease;
     }
-    .dest-card:hover {
-      background: #17171e;
-      border-color: rgba(255, 255, 255, 0.24);
-      transform: translateY(-2px);
-    }
-
+    .dest-card:hover { background: #17171e; border-color: rgba(255, 255, 255, 0.24); transform: translateY(-2px); }
     .dest-card-left { display: flex; align-items: center; gap: 15px; }
     .dest-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; flex-shrink: 0;
     }
     .dest-name { font-size: 1.02rem; font-weight: 700; color: #fff; margin-bottom: 3px; }
     .dest-sub { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
     .dest-arrow { color: var(--muted); font-size: 1.15rem; }
 
-    .selector-logout {
-      display: flex; justify-content: center;
-    }
+    .selector-logout { display: flex; justify-content: center; }
     .link-btn {
       background: none; border: none; color: var(--muted); cursor: pointer;
       font-size: 0.86rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px;
@@ -250,80 +237,33 @@
     }
     .link-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
 
-    /* ========================
-       2. APP SHELL (SIDEBAR + MAIN)
-       ======================== */
-    .shell-layout {
-      display: flex;
-      min-height: 100vh;
-    }
-
+    /* SHELL LAYOUT */
+    .shell-layout { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 248px;
-      flex-shrink: 0;
-      background: var(--bg-sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 14px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
+      width: 248px; flex-shrink: 0; background: var(--bg-sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 18px 14px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
     }
-
-    .sb-brand {
-      padding: 4px 8px 14px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
+    .sb-brand { padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
     .sb-brand-name {
       font-size: 0.92rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
       display: flex; align-items: center; gap: 8px; color: #fff; margin-bottom: 7px;
     }
-
-    .sb-user {
-      display: flex; align-items: center; gap: 10px;
-      padding: 6px 8px 16px; margin-bottom: 6px;
-    }
-    .sb-user img {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
-      border: 1px solid var(--border-strong); background: #18181f;
-    }
+    .sb-user { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; margin-bottom: 6px; }
+    .sb-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: #18181f; }
     .sb-user-name { font-size: 0.86rem; font-weight: 700; color: #fff; line-height: 1.2; }
     .sb-user-role { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 
-    .sb-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
     .sb-btn {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 10px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      transition: 0.14s;
+      width: 100%; background: transparent; border: none; color: var(--muted);
+      padding: 10px 13px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; transition: 0.14s;
     }
     .sb-btn-left { display: flex; align-items: center; gap: 10px; }
     .sb-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
-    .sb-btn.active {
-      background: #ffffff;
-      color: #09090b;
-      font-weight: 700;
-    }
+    .sb-btn.active { background: #ffffff; color: #09090b; font-weight: 700; }
 
     .sb-badge {
       background: var(--red); color: #fff; font-size: 0.69rem; font-weight: 800;
@@ -331,122 +271,59 @@
     }
     .sb-btn.active .sb-badge { background: #09090b; color: #fff; }
 
-    .sb-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .sb-footer { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
 
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      padding: 20px 28px 46px;
-    }
+    .main-area { flex: 1; min-width: 0; padding: 20px 28px 46px; }
 
     .topbar-crumb {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-      font-size: 0.78rem;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 18px; font-size: 0.78rem; color: var(--muted);
       font-family: 'Consolas', monospace;
     }
     .topbar-crumb strong { color: #fff; }
 
-    /* ========================
-       3. ADMIN DASHBOARD (3 COLS + KPI + HERO)
-       ======================== */
+    /* ADMIN DASHBOARD */
     .hero-card {
       background: linear-gradient(135deg, rgba(20, 20, 26, 0.94), rgba(12, 12, 16, 0.94));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 30px 32px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 18px; padding: 30px 32px; margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
     }
     .status-dot-line {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.71rem; font-weight: 700; letter-spacing: 0.1em;
-      text-transform: uppercase; color: #34d399; margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 7px; font-size: 0.71rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #34d399; margin-bottom: 10px;
     }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
     .hero-title { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
     .hero-sub { color: var(--muted); font-size: 0.92rem; max-width: 480px; line-height: 1.45; }
 
-    .kpi-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 138px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px;
     }
     .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .kpi-label { font-size: 0.71rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .kpi-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 1rem;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
     }
     .kpi-num { font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; margin: 6px 0 2px; }
     .kpi-foot { font-size: 0.72rem; color: var(--muted-2); }
     .kpi-wave { height: 18px; margin-top: 8px; opacity: 0.85; }
 
-    .admin-cols-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      align-items: start;
-    }
-
-    .col-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      min-height: 260px;
-    }
-    .col-box-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; padding: 2px 4px;
-    }
-    .col-box-title {
-      font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .admin-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .col-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; min-height: 260px; }
+    .col-box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 2px 4px; }
+    .col-box-title { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
     .col-count {
       min-width: 26px; height: 24px; padding: 0 8px; border-radius: 99px;
       font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
     }
 
     .mini-biz-list { display: flex; flex-direction: column; gap: 11px; max-height: 520px; overflow-y: auto; padding-right: 2px; }
-
     .mini-biz-card {
-      background: #15151a;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 14px 15px;
-      position: relative;
-      overflow: hidden;
+      background: #15151a; border: 1px solid var(--border); border-radius: 13px;
+      padding: 14px 15px; position: relative; overflow: hidden;
     }
     .mini-biz-card:hover { border-color: rgba(255, 255, 255, 0.16); }
     .mini-biz-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
@@ -455,33 +332,21 @@
     .xp-purple { color: var(--purple); }
     .mini-biz-meta { font-size: 0.76rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; margin-bottom: 11px; }
     .mini-watermark {
-      position: absolute; right: 10px; bottom: 4px;
-      font-size: 1.7rem; font-weight: 900; color: rgba(255, 255, 255, 0.04);
-      pointer-events: none; user-select: none;
+      position: absolute; right: 10px; bottom: 4px; font-size: 1.7rem; font-weight: 900;
+      color: rgba(255, 255, 255, 0.04); pointer-events: none; user-select: none;
     }
     .mini-biz-actions { display: flex; gap: 7px; flex-wrap: wrap; position: relative; z-index: 1; }
 
-    /* ========================
-       4. PANEL CARD & TABLES
-       ======================== */
-    .panel-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
+    /* PANEL CARD & TABLES */
+    .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
     .panel-head {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
     .panel-head h3 { font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .panel-body { padding: 18px 20px; }
 
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-pill {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
@@ -500,19 +365,11 @@
     .empty-cell { text-align: center; color: var(--muted); padding: 32px; }
     .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* ========================
-       5. MI NEGOCIO ("AUTOEXOTIC" STYLE)
-       ======================== */
+    /* MI NEGOCIO */
     .normativa-banner {
-      background: rgba(14, 116, 144, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 13px;
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
+      background: rgba(14, 116, 144, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 13px; padding: 14px 18px; margin-bottom: 22px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
     }
     .normativa-title {
       font-size: 0.74rem; font-weight: 800; letter-spacing: 0.07em;
@@ -524,83 +381,34 @@
     .biz-page-title { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 4px; }
     .biz-page-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 20px; }
 
-    .biz-summary-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 16px;
-    }
+    .biz-summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; margin-bottom: 16px; }
     .biz-summary-top {
       display: flex; justify-content: space-between; align-items: center; gap: 14px;
       padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
     }
     .biz-summary-id { display: flex; align-items: center; gap: 14px; }
-    .biz-summary-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
-    }
-    .meta-item small {
-      display: block; font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--muted); margin-bottom: 5px;
-    }
+    .biz-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .meta-item small { display: block; font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 5px; }
     .meta-item strong { font-size: 1.05rem; font-weight: 800; }
 
-    .biz-bar-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      margin-bottom: 16px;
-    }
-
-    .capital-row {
-      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px;
-    }
+    .biz-bar-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; margin-bottom: 16px; }
+    .capital-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
     .capital-row input { flex: 1; min-width: 220px; }
 
-    .biz-metrics-3 {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px;
-    }
-    .biz-metric-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px;
-    }
-    .biz-metric-card small {
-      display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
-    }
+    .biz-metrics-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .biz-metric-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
+    .biz-metric-card small { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
     .biz-metric-val { font-size: 1.95rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 6px; }
     .biz-metric-val.magenta { color: var(--purple); }
 
     /* CALCULADORA */
-    .calc-layout {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-    .calc-items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 11px;
-    }
+    .calc-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: start; }
+    .calc-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 11px; }
     .calc-item-btn {
-      background: #15151b;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 14px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--text);
-      transition: 0.14s;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      background: #15151b; border: 1px solid var(--border); border-radius: 13px; padding: 14px;
+      text-align: left; cursor: pointer; color: var(--text); transition: 0.14s; display: flex; flex-direction: column; gap: 6px;
     }
-    .calc-item-btn:hover {
-      background: #1c1c25;
-      border-color: rgba(255, 255, 255, 0.25);
-      transform: translateY(-1px);
-    }
+    .calc-item-btn:hover { background: #1c1c25; border-color: rgba(255, 255, 255, 0.25); transform: translateY(-1px); }
     .calc-item-cat { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
     .calc-item-name { font-size: 0.92rem; font-weight: 700; color: #fff; }
     .calc-item-price { font-size: 0.9rem; font-weight: 800; color: #34d399; }
@@ -615,7 +423,6 @@
       width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--card-2); color: #fff; cursor: pointer; font-weight: 800;
     }
-    .qty-btn:hover { border-color: var(--border-strong); }
 
     /* CALENDARIO */
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
@@ -630,46 +437,40 @@
     .cal-day.today { border-color: #fff; }
     .cal-day.empty { background: transparent; border-color: transparent; }
     .cal-day-num { font-size: 0.74rem; font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; }
-    .cal-ev {
-      font-size: 0.7rem; font-weight: 700; padding: 3px 6px; border-radius: 6px;
-      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .cal-ev { font-size: 0.7rem; font-weight: 700; padding: 3px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cal-ev.activo { background: var(--green-bg); color: #34d399; }
     .cal-ev.pronto { background: var(--yellow-bg); color: #facc15; }
     .cal-ev.expirado { background: var(--red-bg); color: #f87171; }
 
-    /* DIFF */
     .diff-box {
       margin-top: 7px; padding: 8px 10px; border-radius: 8px;
       background: var(--input); border: 1px solid var(--border);
       font-family: 'Consolas', monospace; font-size: 0.73rem; color: #d4d4d8; line-height: 1.5;
     }
 
-    /* MODAL & TOAST */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 100;
     }
     .modal-card {
-      width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
       background: var(--card); border: 1px solid var(--border-strong); border-radius: 16px;
       box-shadow: 0 25px 75px rgba(0, 0, 0, 0.85);
     }
     .modal-head {
-      padding: 17px 22px; border-bottom: 1px solid var(--border);
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       position: sticky; top: 0; background: var(--card); z-index: 2;
     }
     .modal-body { padding: 20px 22px; }
 
     .toast {
-      position: fixed; bottom: 22px; right: 22px;
-      background: #18181f; border: 1px solid rgba(255, 255, 255, 0.25); color: #fff;
-      padding: 12px 18px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
+      position: fixed; bottom: 22px; right: 22px; background: #18181f;
+      border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; padding: 12px 18px;
+      border-radius: 12px; font-size: 0.84rem; font-weight: 600;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7); z-index: 200; max-width: 420px;
     }
 
-    /* RESPONSIVE */
     @media (max-width: 1180px) {
       .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .admin-cols-3 { grid-template-columns: 1fr; }
@@ -686,9 +487,7 @@
 </head>
 <body>
 
-  <!-- ==========================
-       PANTALLA 1: LOGIN DISCORD
-       ========================== -->
+  <!-- 1. LOGIN DISCORD -->
   <section id="screen-auth" class="center-screen">
     <div class="auth-box">
       <img src="/logo.png" alt="Origen RP" class="auth-logo" onerror="this.style.display='none';" />
@@ -711,30 +510,26 @@
     </div>
   </section>
 
-  <!-- ==========================
-       PANTALLA 2: PENDIENTE / SIN ACCESO
-       ========================== -->
+  <!-- 2. PENDIENTE / SIN ACCESO -->
   <section id="screen-pending" class="center-screen hidden">
     <div class="auth-box">
       <img id="pend-avatar" class="selector-avatar hidden" alt="Avatar" style="margin:0 auto 14px; display:block;" />
-      <h2 id="pend-title" style="font-size:1.25rem; font-weight:800; margin-bottom:8px;">Sin acceso asignado</h2>
-      <p id="pend-desc" class="muted" style="line-height:1.5; margin-bottom:18px;">
-        Tu cuenta de Discord fue detectada, pero todavía no tienes acceso a Administración ni estás registrado como Jefe o Equipo de un negocio.
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:8px;">Sin acceso asignado</h2>
+      <p class="muted" style="line-height:1.5; margin-bottom:18px;">
+        Tu cuenta de Discord fue detectada, pero aún no tiene permiso en Administración ni figura como Jefe o Equipo de un negocio.
       </p>
       <div style="background:var(--input); border:1px solid var(--border); border-radius:12px; padding:13px; margin-bottom:18px; font-size:0.84rem;">
         <div><span class="muted">Usuario:</span> <strong id="pend-name"></strong></div>
         <div style="margin-top:5px;"><span class="muted">ID Discord:</span> <span id="pend-discord" class="discord-copy"></span></div>
       </div>
       <div style="display:flex; gap:10px; justify-content:center;">
-        <button id="btn-recheck" class="btn btn-white" type="button">🔄 Verificar de nuevo</button>
+        <button id="btn-recheck" class="btn btn-white" type="button">🔄 Verificar</button>
         <button class="btn" type="button" onclick="logout()">Cerrar sesión</button>
       </div>
     </div>
   </section>
 
-  <!-- ==========================
-       PANTALLA 3: ¿A DÓNDE QUIERES ENTRAR?
-       ========================== -->
+  <!-- 3. SELECTOR: ¿A DÓNDE QUIERES ENTRAR? -->
   <section id="screen-selector" class="center-screen hidden">
     <div class="selector-wrap">
       <div class="selector-head">
@@ -753,9 +548,7 @@
     </div>
   </section>
 
-  <!-- ==========================
-       PANTALLA 4: PANEL DE ADMINISTRACIÓN
-       ========================== -->
+  <!-- 4. PANEL DE ADMINISTRACIÓN -->
   <div id="screen-admin" class="shell-layout hidden">
     <aside class="sidebar">
       <div>
@@ -876,7 +669,6 @@
           </div>
         </div>
 
-        <!-- 3 COLUMNAS COMO EN TU REFERENCIA -->
         <div class="admin-cols-3">
           <div class="col-box">
             <div class="col-box-head">
@@ -928,12 +720,12 @@
             <table>
               <thead>
                 <tr>
-                  <th>Negocio &amp; Encargado</th>
+                  <th>Negocio &amp; Tipo</th>
                   <th>Jefe / Dueño</th>
                   <th>Renovación</th>
                   <th>Estado</th>
-                  <th>Precio / Capital</th>
-                  <th>Equipo &amp; Bot</th>
+                  <th>Mensual (XP) / Capital</th>
+                  <th>Categoría &amp; Bot</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -968,9 +760,7 @@
       <!-- ADMIN: INFORMES SEMANALES -->
       <section id="aview-informes" class="aview hidden">
         <div id="my-assigned-box" class="panel-card hidden">
-          <div class="panel-head">
-            <h3>🏪 Locales Asignados a Tu Cargo</h3>
-          </div>
+          <div class="panel-head"><h3>🏪 Locales Asignados a Tu Cargo</h3></div>
           <div class="panel-body" id="my-assigned-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
         </div>
 
@@ -1033,12 +823,12 @@
         </div>
       </section>
 
-      <!-- ADMIN: EVENTOS (SOLICITUDES DE LOS NEGOCIOS) -->
+      <!-- ADMIN: EVENTOS -->
       <section id="aview-eventos" class="aview hidden">
         <div class="toolbar">
           <div>
             <h2 style="font-size:1.3rem; font-weight:800;">🎉 Solicitudes de Eventos</h2>
-            <p class="muted">Aquí llegan en tiempo real los eventos solicitados por cada negocio desde su panel.</p>
+            <p class="muted">Eventos solicitados por los jefes y equipos desde el panel de cada negocio.</p>
           </div>
           <div class="filter-pills">
             <button class="filter-pill active" data-evfilter="todos">Todos</button>
@@ -1120,9 +910,7 @@
     </main>
   </div>
 
-  <!-- ==========================
-       PANTALLA 5: PANEL PROPIO DE CADA NEGOCIO ("MI NEGOCIO")
-       ========================== -->
+  <!-- 5. PANEL PROPIO DE CADA NEGOCIO ("MI NEGOCIO") -->
   <div id="screen-biz" class="shell-layout hidden">
     <aside class="sidebar">
       <div>
@@ -1172,7 +960,6 @@
     </aside>
 
     <main class="main-area">
-      <!-- NORMATIVA -->
       <div id="bp-normativa" class="normativa-banner">
         <div>
           <div class="normativa-title">● NORMATIVA BÁSICA ACTIVIDAD</div>
@@ -1220,19 +1007,17 @@
           </div>
         </div>
 
-        <!-- RENOVACIÓN -->
         <div class="biz-bar-card" style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:12px;">
             <span style="color:#34d399; font-size:1.15rem;">🔄</span>
             <div>
               <div style="font-size:0.82rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">RENOVACIÓN DEL NEGOCIO</div>
-              <div id="bp-renew-sub" class="muted" style="font-size:0.78rem;">Precio mensual de renovación en XP.</div>
+              <div id="bp-renew-sub" class="muted" style="font-size:0.78rem;">Precio mensual en XP.</div>
             </div>
           </div>
           <div id="bp-renew-action"></div>
         </div>
 
-        <!-- AJUSTAR CAPITAL -->
         <div id="bp-capital-card" class="biz-bar-card hidden">
           <div style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase;">💳 AJUSTAR CAPITAL</div>
           <div class="capital-row">
@@ -1243,7 +1028,6 @@
           <div class="muted" style="font-size:0.75rem; margin-top:8px;">El cambio se aplica al instante. No puede dejar el capital negativo.</div>
         </div>
 
-        <!-- 3 MÉTRICAS -->
         <div class="biz-metrics-3">
           <div class="biz-metric-card">
             <small>ÓRDENES TOTALES</small>
@@ -1262,7 +1046,6 @@
           </div>
         </div>
 
-        <!-- EMPLEADO DE LA SEMANA -->
         <div class="panel-card">
           <div class="panel-head">
             <h3>🏆 EMPLEADO DE LA SEMANA</h3>
@@ -1275,15 +1058,15 @@
       <!-- MI NEGOCIO: CALCULADORA -->
       <section id="bview-calculadora" class="bview hidden">
         <h1 class="biz-page-title">CALCULADORA DE VENTAS</h1>
-        <p class="biz-page-sub">Selecciona los productos o servicios y registra la venta directo al historial y capital.</p>
+        <p class="biz-page-sub">Selecciona los ítems para armar la orden y registrar la venta en el historial y capital.</p>
 
         <div class="calc-layout">
           <div class="panel-card">
             <div class="panel-head">
-              <h3>📦 Productos / Servicios</h3>
+              <h3>📦 Ítems a la Venta</h3>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="calc-search" placeholder="🔍 Buscar ítem..." style="width:190px;" />
-                <select id="calc-cat-filter" style="width:150px;"><option value="">Todas</option></select>
+                <input type="text" id="calc-search" placeholder="🔍 Buscar..." style="width:170px;" />
+                <select id="calc-cat-filter" style="width:140px;"><option value="">Todas</option></select>
               </div>
             </div>
             <div class="panel-body">
@@ -1304,8 +1087,8 @@
                 <input type="text" id="calc-client" placeholder="Nombre del cliente" />
               </div>
               <div class="form-group">
-                <label for="calc-notes">Notas / Matrícula / Detalle (opcional)</label>
-                <input type="text" id="calc-notes" placeholder="Ej. Descuento VIP, placa..." />
+                <label for="calc-notes">Notas (opcional)</label>
+                <input type="text" id="calc-notes" placeholder="Detalles de la venta..." />
               </div>
 
               <div style="background:var(--input); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; display:flex; flex-direction:column; gap:6px;">
@@ -1323,12 +1106,12 @@
       <!-- MI NEGOCIO: HISTORIAL -->
       <section id="bview-historial" class="bview hidden">
         <h1 class="biz-page-title">HISTORIAL DE VENTAS</h1>
-        <p class="biz-page-sub">Registro detallado de todas las órdenes realizadas en el negocio.</p>
+        <p class="biz-page-sub">Todo lo que se ha vendido en el negocio.</p>
 
         <div class="panel-card">
           <div class="panel-head">
-            <h3>🕒 Órdenes Registradas</h3>
-            <input type="text" id="sales-search" placeholder="🔍 Buscar por vendedor, cliente o producto..." style="max-width:300px;" />
+            <h3>🕒 Ventas Registradas</h3>
+            <input type="text" id="sales-search" placeholder="🔍 Buscar vendedor, cliente o ítem..." style="max-width:290px;" />
           </div>
           <div class="table-wrap">
             <table>
@@ -1337,8 +1120,8 @@
                   <th>Fecha y Hora</th>
                   <th>Vendedor</th>
                   <th>Cliente</th>
-                  <th>Detalle de Ítems</th>
-                  <th>Venta</th>
+                  <th>Ítems Vendidos</th>
+                  <th>Total Venta</th>
                   <th>Beneficio</th>
                   <th id="th-sale-del" class="hidden">Acción</th>
                 </tr>
@@ -1352,45 +1135,41 @@
       <!-- MI NEGOCIO: SOLICITAR EVENTO -->
       <section id="bview-evento" class="bview hidden">
         <h1 class="biz-page-title">SOLICITAR EVENTO</h1>
-        <p class="biz-page-sub">Envía una propuesta de evento directamente al equipo de Administración.</p>
+        <p class="biz-page-sub">Envía tu solicitud directamente a la sección de Eventos de Administración.</p>
 
         <div class="panel-card">
-          <div class="panel-head">
-            <h3>🎉 Nueva Solicitud de Evento</h3>
-          </div>
+          <div class="panel-head"><h3>🎉 Nueva Solicitud de Evento</h3></div>
           <div class="panel-body">
             <form id="bp-event-form">
               <div class="form-grid">
                 <div class="form-group">
-                  <label for="ev-title">Nombre / Título del Evento *</label>
-                  <input type="text" id="ev-title" placeholder="Ej. Noche de Tuning, Fiesta Temática..." required />
+                  <label for="ev-title">Título del Evento *</label>
+                  <input type="text" id="ev-title" placeholder="Ej. Fiesta en Vanilla, Car Meet..." required />
                 </div>
                 <div class="form-group">
                   <label for="ev-date">Fecha Propuesta *</label>
                   <input type="date" id="ev-date" required />
                 </div>
                 <div class="form-group">
-                  <label for="ev-time">Hora Aproximada</label>
-                  <input type="text" id="ev-time" placeholder="Ej. 21:00 MX / 23:00 AR" />
+                  <label for="ev-time">Hora</label>
+                  <input type="text" id="ev-time" placeholder="Ej. 21:00 MX" />
                 </div>
                 <div class="form-group">
                   <label for="ev-location">Ubicación</label>
-                  <input type="text" id="ev-location" placeholder="Ej. Instalaciones del local" />
+                  <input type="text" id="ev-location" placeholder="Ej. Local / Zona" />
                 </div>
               </div>
               <div class="form-group">
-                <label for="ev-desc">Descripción, premios o apoyo requerido</label>
-                <textarea id="ev-desc" rows="3" placeholder="Explica en qué consiste el evento, si requieren mapeo, anuncio, seguridad..."></textarea>
+                <label for="ev-desc">Descripción</label>
+                <textarea id="ev-desc" rows="3" placeholder="Detalles del evento solicitado..."></textarea>
               </div>
-              <button type="submit" class="btn btn-white">📨 Enviar a Administración (Eventos)</button>
+              <button type="submit" class="btn btn-white">📨 Enviar a Eventos</button>
             </form>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="panel-head">
-            <h3>📋 Mis Solicitudes Enviadas</h3>
-          </div>
+          <div class="panel-head"><h3>📋 Mis Solicitudes de Eventos</h3></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1399,7 +1178,7 @@
                   <th>Fecha / Hora</th>
                   <th>Solicitado por</th>
                   <th>Estado</th>
-                  <th>Notas de Administración</th>
+                  <th>Respuesta Admin</th>
                 </tr>
               </thead>
               <tbody id="bp-events-tbody"></tbody>
@@ -1408,10 +1187,10 @@
         </div>
       </section>
 
-      <!-- MI NEGOCIO: AJUSTES (CONFIGURACIÓN CALCULADORA) -->
+      <!-- MI NEGOCIO: AJUSTES -->
       <section id="bview-ajustes" class="bview hidden">
-        <h1 class="biz-page-title">AJUSTES DE CALCULADORA</h1>
-        <p class="biz-page-sub">Configura los productos, precios de costo y precios de venta de tu calculadora.</p>
+        <h1 class="biz-page-title">AJUSTES</h1>
+        <p class="biz-page-sub">Configuración de la calculadora: añade o edita los ítems a la venta.</p>
 
         <div id="bp-item-form-card" class="panel-card hidden">
           <div class="panel-head">
@@ -1424,14 +1203,14 @@
               <div class="form-grid">
                 <div class="form-group">
                   <label for="item-name">Nombre del Ítem *</label>
-                  <input type="text" id="item-name" placeholder="Ej. Reparación completa, Bebida VIP..." required />
+                  <input type="text" id="item-name" placeholder="Ej. Trago, Kit de reparación..." required />
                 </div>
                 <div class="form-group">
                   <label for="item-cat">Categoría</label>
-                  <input type="text" id="item-cat" placeholder="Ej. Tuning, Barra, Comida, General" />
+                  <input type="text" id="item-cat" placeholder="Ej. Barra, Taller, General" />
                 </div>
                 <div class="form-group">
-                  <label for="item-cost">Precio de Costo ($)</label>
+                  <label for="item-cost">Costo ($)</label>
                   <input type="number" id="item-cost" min="0" step="1" value="0" />
                 </div>
                 <div class="form-group">
@@ -1445,9 +1224,7 @@
         </div>
 
         <div class="panel-card">
-          <div class="panel-head">
-            <h3>📦 Catálogo Configurado (<span id="bp-items-count">0</span>)</h3>
-          </div>
+          <div class="panel-head"><h3>📦 Ítems Configurados (<span id="bp-items-count">0</span>)</h3></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1468,13 +1245,13 @@
 
       <!-- MI NEGOCIO: EQUIPO -->
       <section id="bview-equipo" class="bview hidden">
-        <h1 class="biz-page-title">EQUIPO DEL NEGOCIO</h1>
-        <p class="biz-page-sub">Personas autorizadas para ver y usar el panel de este negocio (y recibir el rol de trabajador en Discord).</p>
+        <h1 class="biz-page-title">EQUIPO</h1>
+        <p class="biz-page-sub">Elige quiénes pueden ver y usar el panel de este negocio.</p>
 
         <div id="bp-team-form-card" class="panel-card hidden">
           <div class="panel-head">
-            <h3>➕ Agregar Miembro al Equipo</h3>
-            <span class="muted">Al entrar con su Discord verá automáticamente este negocio</span>
+            <h3>➕ Añadir Miembro al Equipo</h3>
+            <span class="muted">Ingresa su ID de Discord para darle acceso a este negocio</span>
           </div>
           <div class="panel-body">
             <form id="bp-team-form">
@@ -1485,13 +1262,13 @@
                 </div>
                 <div class="form-group">
                   <label for="tm-name">Nombre / Alias</label>
-                  <input type="text" id="tm-name" placeholder="Nombre del empleado" />
+                  <input type="text" id="tm-name" placeholder="Nombre del miembro" />
                 </div>
                 <div class="form-group">
-                  <label for="tm-role">Rol en el Panel</label>
+                  <label for="tm-role">Rol en el Negocio</label>
                   <select id="tm-role">
-                    <option value="Empleado">Empleado (Calculadora, Historial, Eventos)</option>
-                    <option value="Sub-usuario">Sub-usuario (Acceso completo al negocio)</option>
+                    <option value="Empleado">Empleado</option>
+                    <option value="Sub-usuario">Sub-usuario</option>
                   </select>
                 </div>
               </div>
@@ -1501,16 +1278,14 @@
         </div>
 
         <div class="panel-card">
-          <div class="panel-head">
-            <h3>👥 Miembros con Acceso</h3>
-          </div>
+          <div class="panel-head"><h3>👥 Miembros con Acceso al Negocio</h3></div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Nombre</th>
                   <th>ID de Discord</th>
-                  <th>Rol en el Negocio</th>
+                  <th>Rol</th>
                   <th id="th-team-actions" class="hidden">Acción</th>
                 </tr>
               </thead>
@@ -1522,93 +1297,133 @@
     </main>
   </div>
 
-  <!-- ==========================
-       MODALES DE ADMINISTRACIÓN
-       ========================== -->
-
-  <!-- MODAL AÑADIR / EDITAR NEGOCIO -->
+  <!-- MODAL NUEVO / EDITAR NEGOCIO FIVEM -->
   <div id="biz-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="biz-modal-title">⊕ Añadir Negocio</h3>
-        <button class="btn btn-sm" type="button" onclick="closeModal('biz-modal')">✕ Cerrar</button>
+        <h3 id="biz-modal-title">🛡️ NUEVO NEGOCIO FIVEM</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('biz-modal')">✕</button>
       </div>
       <div class="modal-body">
         <form id="biz-form">
           <input type="hidden" id="biz-id" />
+
+          <div class="form-group">
+            <label for="biz-name">NOMBRE DEL NEGOCIO *</label>
+            <input type="text" id="biz-name" placeholder="Ej. Vanilla Unicorn" required />
+          </div>
+
+          <div class="form-group">
+            <label for="biz-owner-name">DUEÑO DEL NEGOCIO (IC / OOC)</label>
+            <input type="text" id="biz-owner-name" placeholder="Ej. Franklin Clinton" />
+          </div>
+
+          <div class="form-group">
+            <label for="biz-owner-discord">💬 DISCORD (OOC)</label>
+            <input type="text" id="biz-owner-discord" placeholder="Ej. ID numérico de Discord (ej. 849201938475629182)" />
+            <span class="form-hint">Usa la ID numérica de Discord para activar su portal propio y asignar roles con el bot.</span>
+          </div>
+
           <div class="form-grid">
             <div class="form-group">
-              <label for="biz-name">Nombre del Negocio *</label>
-              <input type="text" id="biz-name" placeholder="Ej. Vanilla Paleto, Autoexotic..." required />
-            </div>
-            <div class="form-group">
-              <label for="biz-price">Precio Mensual (XP) *</label>
-              <input type="number" id="biz-price" min="0" step="1" placeholder="Ej. 1000" required />
-            </div>
-            <div class="form-group">
-              <label for="biz-capital">Capital Inicial ($)</label>
-              <input type="number" id="biz-capital" min="0" step="1" value="0" />
-            </div>
-            <div class="form-group">
-              <label for="biz-encargado">Encargado de Negocios Asignado</label>
-              <select id="biz-encargado"><option value="">— Sin asignar —</option></select>
-            </div>
-            <div class="form-group">
-              <label for="biz-available">Disponibilidad</label>
-              <select id="biz-available">
-                <option value="0">Con Dueño / Ocupado</option>
-                <option value="1">Disponible (Libre)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="biz-renewal">Fecha de Vencimiento / Renovación</label>
+              <label for="biz-renewal">📅 FECHA DE RENOVACIÓN</label>
               <input type="date" id="biz-renewal" />
             </div>
             <div class="form-group">
-              <label for="biz-owner-name">Nombre del Jefe / Dueño</label>
-              <input type="text" id="biz-owner-name" placeholder="Nombre IC / Discord" />
-            </div>
-            <div class="form-group">
-              <label for="biz-owner-discord">ID de Discord del Jefe (da acceso a Mi Negocio y Rol Bot)</label>
-              <input type="text" id="biz-owner-discord" placeholder="ID numérica de Discord" />
-            </div>
-          </div>
-
-          <div style="border-top:1px solid var(--border); margin:12px 0 14px; padding-top:14px;">
-            <strong style="font-size:0.82rem; color:#fff;">🤖 Roles de Discord del Negocio (Bot)</strong>
-            <div class="form-grid" style="margin-top:10px;">
-              <div class="form-group">
-                <label for="biz-boss-role-select">Catálogo: Rol de Jefe</label>
-                <select id="biz-boss-role-select"><option value="">— Elegir o escribir abajo —</option></select>
-                <input type="text" id="biz-boss-role-id" placeholder="ID Rol de Jefe en Discord" />
-              </div>
-              <div class="form-group">
-                <label for="biz-worker-role-select">Catálogo: Rol de Trabajador</label>
-                <select id="biz-worker-role-select"><option value="">— Elegir o escribir abajo —</option></select>
-                <input type="text" id="biz-worker-role-id" placeholder="ID Rol de Trabajador en Discord" />
-              </div>
+              <label for="biz-price">⚡ PRECIO MENSUAL (XP) *</label>
+              <input type="number" id="biz-price" min="0" step="1" placeholder="Ej. 150" required />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="biz-notes">Notas</label>
-            <textarea id="biz-notes" rows="2" placeholder="Observaciones internas..."></textarea>
+            <label for="biz-capital">💵 CAPITAL DEL NEGOCIO</label>
+            <input type="number" id="biz-capital" min="0" step="1" placeholder="Ej. 13203225" />
           </div>
-          <button type="submit" class="btn btn-white btn-full">💾 Guardar Negocio</button>
+
+          <div class="form-group">
+            <label for="biz-notes">📝 NOTAS U OBSERVACIONES</label>
+            <textarea id="biz-notes" rows="3" placeholder="Escribe alguna anotación relevante..."></textarea>
+          </div>
+
+          <!-- ACTIVAR PORTAL DEL PROPIETARIO -->
+          <div class="toggle-box">
+            <div class="toggle-row">
+              <div>
+                <div style="font-size:0.86rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">ACTIVAR PORTAL DEL PROPIETARIO</div>
+                <div class="form-hint">El jefe podrá entrar a su propio panel con su cuenta de Discord.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="biz-portal-active" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="biz-portal-warn" class="form-hint hidden" style="color:#f59e0b; margin-top:8px;">
+              ⚠️ Para activar el portal, el campo Discord (OOC) debe ser un ID numérico.
+            </div>
+          </div>
+
+          <!-- CONFIGURACIÓN AVANZADA -->
+          <div class="adv-box">
+            <div class="adv-head" onclick="toggleAdvSection()">
+              <span>⚙️ CONFIGURACIÓN AVANZADA</span>
+              <span id="adv-chevron">⌃</span>
+            </div>
+
+            <div id="adv-body">
+              <div class="form-group">
+                <label for="biz-type">🏷️ TIPO DE NEGOCIO <span class="muted" style="text-transform:none;">(opcional)</span></label>
+                <select id="biz-type"></select>
+                <span class="form-hint">Clasifica el negocio. Se conserva al liberar.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="biz-discord-role">🛡️ DISCORD ROL ID <span class="muted" style="text-transform:none;">(opcional · único)</span></label>
+                <select id="biz-role-catalog-pick" style="margin-bottom:8px;"><option value="">— Elegir rol guardado del catálogo —</option></select>
+                <input type="text" id="biz-discord-role" placeholder="Ej. 1484372166588895252" />
+                <span class="form-hint">ID numérico del rol del negocio. Se conserva al liberar y desbloquea la categoría.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="biz-category-id">💬 ID DE CATEGORÍA DE DISCORD</label>
+                <input type="text" id="biz-category-id" placeholder="Ej. 1490144245036875877" />
+                <span class="form-hint">ID de la categoría del negocio. Al asignar rol se desbloquea; al liberar, el bot limpia/recrea sus canales y avisa en avisos-renovacion.</span>
+              </div>
+
+              <div class="form-group">
+                <label for="biz-encargado">📋 ENCARGADO DE NEGOCIOS (STAFF)</label>
+                <select id="biz-encargado"><option value="">— Sin asignar —</option></select>
+              </div>
+
+              <div class="form-group">
+                <label for="biz-subboss-input">🛡️ SUB-JEFES <span class="muted" style="text-transform:none;">(IDs de Discord)</span></label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="biz-subboss-input" placeholder="Ej. 280819370861658114" />
+                  <button class="btn" type="button" id="btn-add-subboss">Añadir</button>
+                </div>
+                <span class="form-hint">Cada sub-jefe recibe el rol del negocio y entra al panel del negocio. Se quitan al liberar.</span>
+                <div id="biz-subboss-list" style="display:flex; flex-direction:column; gap:7px; margin-top:10px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+            <button class="btn" type="button" onclick="closeModal('biz-modal')">Cancelar</button>
+            <button class="btn btn-white" type="submit" id="btn-submit-biz">Añadir Negocio</button>
+          </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- MODAL PERSONAL Y ROLES BOT -->
+  <!-- MODAL EQUIPO Y ROLES BOT -->
   <div id="roles-staff-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
         <div>
           <h3 id="rs-modal-title">👥 Equipo y Roles Bot</h3>
-          <span class="muted">Quienes estén aquí podrán entrar al panel del negocio y recibirán su rol en Discord</span>
+          <span class="muted">Administra el equipo, sub-jefes, rol y categoría del negocio</span>
         </div>
-        <button class="btn btn-sm" type="button" onclick="closeModal('roles-staff-modal')">✕ Cerrar</button>
+        <button class="btn btn-sm" type="button" onclick="closeModal('roles-staff-modal')">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="rs-biz-id" />
@@ -1622,17 +1437,22 @@
             <input type="text" id="rs-owner-discord" />
           </div>
           <div class="form-group">
-            <label for="rs-boss-role">ID Rol de Jefe</label>
+            <label for="rs-boss-role">ID Rol del Negocio (Jefe/Sub-jefe)</label>
             <input type="text" id="rs-boss-role" />
           </div>
           <div class="form-group">
-            <label for="rs-worker-role">ID Rol de Trabajador</label>
-            <input type="text" id="rs-worker-role" />
+            <label for="rs-category-id">ID Categoría Discord</label>
+            <input type="text" id="rs-category-id" />
           </div>
         </div>
 
+        <div class="form-group">
+          <label for="rs-worker-role">ID Rol de Trabajador (opcional)</label>
+          <input type="text" id="rs-worker-role" />
+        </div>
+
         <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
-          <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:8px;">👷 Equipo / Trabajadores (IDs Discord)</label>
+          <label style="font-size:0.78rem; font-weight:700; text-transform:uppercase; display:block; margin-bottom:8px;">👷 Equipo / Trabajadores (IDs Discord)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <input type="text" id="rs-new-worker-id" placeholder="ID Discord" style="flex:1; min-width:160px;" />
             <input type="text" id="rs-new-worker-name" placeholder="Nombre" style="flex:1; min-width:130px;" />
@@ -1658,7 +1478,7 @@
     <div class="modal-card">
       <div class="modal-head">
         <h3>⚙️ Catálogo de IDs de Roles Discord</h3>
-        <button class="btn btn-sm" type="button" onclick="closeModal('roles-catalog-modal')">✕ Cerrar</button>
+        <button class="btn btn-sm" type="button" onclick="closeModal('roles-catalog-modal')">✕</button>
       </div>
       <div class="modal-body">
         <form id="role-catalog-form" style="margin-bottom:16px;">
@@ -1704,10 +1524,9 @@
     let currentUser = null;
     let destinations = { canAccessAdmin: false, adminRole: 'pendiente', businesses: [] };
     let config = null;
-    let activePortal = null; // 'admin' | 'business' | 'selector'
+    let activePortal = null;
     let activeBizId = null;
 
-    // Admin state
     let businesses = [];
     let rolesCatalog = [];
     let encargadosList = [];
@@ -1718,20 +1537,19 @@
     let bizFilter = 'todos';
     let eventFilter = 'todos';
     let modalWorkers = [];
+    let formSubBosses = [];
 
-    // Business panel state
     let bpOverview = null;
     let bpItems = [];
     let bpSales = [];
     let bpEvents = [];
-    let bpTeam = { owner: {}, members: [] };
-    let cart = []; // [{ item_id, name, cost_price, sell_price, qty }]
+    let bpTeam = { owner: {}, sub_bosses: [], members: [] };
+    let cart = [];
 
     const nowDate = new Date();
     let calYear = nowDate.getFullYear();
     let calMonth = nowDate.getMonth();
 
-    // Capturar token OAuth2
     (function checkUrlAuth() {
       if (window.location.hash.startsWith('#token=')) {
         const t = window.location.hash.replace('#token=', '').trim();
@@ -1750,15 +1568,13 @@
       }
     })();
 
-    // Reloj en barra admin
     function updateClockLine() {
       const el = document.getElementById('admin-clock-line');
       if (!el) return;
       const now = new Date();
       const fmt = (tz) => {
-        try {
-          return new Intl.DateTimeFormat('es-MX', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
-        } catch { return '--:--'; }
+        try { return new Intl.DateTimeFormat('es-MX', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now); }
+        catch { return '--:--'; }
       };
       el.textContent = `MX ${fmt('America/Mexico_City')} · AR ${fmt('America/Argentina/Buenos_Aires')} · ES ${fmt('Europe/Madrid')}`;
     }
@@ -1770,7 +1586,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.add('hidden'), 3800);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 4200);
     }
 
     function escapeHtml(str) {
@@ -1779,18 +1595,9 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function fmtXP(n) {
-      return `${Number(n || 0).toLocaleString('es-MX')} XP`;
-    }
-
-    function fmtMoney(n) {
-      return '$' + Number(n || 0).toLocaleString('es-ES');
-    }
-
-    function fmtDate(d) {
-      if (!d) return '—';
-      return d.slice(0, 10);
-    }
+    function fmtXP(n) { return `${Number(n || 0).toLocaleString('es-MX')} XP`; }
+    function fmtMoney(n) { return '$' + Number(n || 0).toLocaleString('es-ES'); }
+    function fmtDate(d) { return d ? d.slice(0, 10) : '—'; }
 
     function fmtDateTime(dt) {
       if (!dt) return '—';
@@ -1849,6 +1656,9 @@
         botPill.textContent = '🤖 Bot: Sin Token';
       }
 
+      document.getElementById('biz-type').innerHTML = (config.businessTypes || ['Sin categoría'])
+        .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
       const fill = (id, arr) => {
         document.getElementById(id).innerHTML = arr.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
       };
@@ -1876,11 +1686,8 @@
         }
 
         if (autoEnterSingle && totalOptions === 1) {
-          if (destinations.canAccessAdmin) {
-            enterAdminPortal();
-          } else {
-            enterBusinessPortal(destinations.businesses[0].id);
-          }
+          if (destinations.canAccessAdmin) enterAdminPortal();
+          else enterBusinessPortal(destinations.businesses[0].id);
           return;
         }
 
@@ -1913,9 +1720,7 @@
       showOnlyScreen('screen-auth');
     };
 
-    // ==========================
-    // SELECTOR: ¿A DÓNDE QUIERES ENTRAR?
-    // ==========================
+    // SELECTOR
     window.openSelector = async () => {
       try {
         const data = await api('/api/auth/me');
@@ -1977,9 +1782,7 @@
       document.getElementById('selector-cards').innerHTML = cards.join('');
     };
 
-    // ==========================
-    // PORTAL A: ADMINISTRACIÓN
-    // ==========================
+    // PORTAL ADMINISTRACIÓN
     window.enterAdminPortal = () => {
       activePortal = 'admin';
       activeBizId = null;
@@ -2054,9 +1857,7 @@
         renderAdminBusinessesTable();
         renderReportBusinessSelect();
         renderCalendar();
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     }
 
     function renderAdminDashboard() {
@@ -2074,6 +1875,7 @@
       document.getElementById('col-count-exp').textContent = exp.length;
 
       const prin = isPrincipal();
+      const canOpenPanel = (b) => b.status !== 'Disponible' && (prin || b.owner_discord_id === currentUser.discord_id || b.sub_bosses.includes(currentUser.discord_id));
 
       document.getElementById('col-list-disp').innerHTML = disp.length
         ? disp.map((b) => `
@@ -2084,7 +1886,7 @@
               </div>
               <div class="mini-biz-meta">
                 <span>📅 —</span>
-                ${b.encargado_name ? `<span>Encargado: ${escapeHtml(b.encargado_name)}</span>` : ''}
+                ${b.business_type && b.business_type !== 'Sin categoría' ? `<span>🏷️ ${escapeHtml(b.business_type)}</span>` : ''}
               </div>
               <div class="mini-biz-actions">
                 ${prin ? `<button class="btn btn-sm" onclick="openBusinessModal(${b.id})">✏️ EDITAR</button>` : '<span class="muted">Disponible</span>'}
@@ -2108,8 +1910,8 @@
                 ${prin ? `
                   <button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 RENOVAR</button>
                   <button class="btn btn-sm" onclick="liberateBusiness(${b.id})">🔓 LIBERAR</button>
-                  <button class="btn btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>
-                ` : '<span class="muted">Solo lectura</span>'}
+                ` : ''}
+                ${canOpenPanel(b) ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>` : ''}
               </div>
             </div>`).join('')
         : '<div class="muted text-center" style="padding:26px;">Sin vencimientos próximos.</div>';
@@ -2130,7 +1932,8 @@
                 ${prin ? `
                   <button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 RENOVAR</button>
                   <button class="btn btn-red btn-sm" onclick="liberateBusiness(${b.id})">🔓 LIBERAR</button>
-                ` : '<span class="muted">Solo lectura</span>'}
+                ` : ''}
+                ${canOpenPanel(b) ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>` : ''}
               </div>
             </div>`).join('')
         : '<div class="muted text-center" style="padding:26px;">Sin negocios expirados.</div>';
@@ -2141,7 +1944,7 @@
       const filtered = businesses.filter((b) => {
         if (bizFilter !== 'todos' && b.status !== bizFilter) return false;
         if (q) {
-          const blob = `${b.name} ${b.owner_name} ${b.owner_discord_id} ${b.encargado_name} ${b.status}`.toLowerCase();
+          const blob = `${b.name} ${b.owner_name} ${b.owner_discord_id} ${b.business_type} ${b.encargado_name} ${b.status}`.toLowerCase();
           if (!blob.includes(q)) return false;
         }
         return true;
@@ -2157,22 +1960,24 @@
       tbody.innerHTML = filtered.map((b) => {
         const actions = prin
           ? `<div class="action-group">
-               <button class="btn btn-purple btn-sm" title="Abrir panel de este negocio" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>
+               ${b.status !== 'Disponible' ? `<button class="btn btn-purple btn-sm" title="Abrir panel de este negocio" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>` : ''}
                ${b.status !== 'Disponible' ? `<button class="btn btn-green btn-sm" title="Renovar +30d" onclick="renewBusiness(${b.id}, 30)">🔄</button>` : ''}
                ${b.status !== 'Disponible' ? `<button class="btn btn-yellow btn-sm" title="Liberar" onclick="liberateBusiness(${b.id})">🔓</button>` : ''}
                <button class="btn btn-blue btn-sm" title="Equipo y Bot" onclick="openRolesStaffModal(${b.id})">👥</button>
                <button class="btn btn-sm" title="Editar" onclick="openBusinessModal(${b.id})">✏️</button>
                <button class="btn btn-red btn-sm" title="Eliminar" onclick="deleteBusiness(${b.id})">🗑️</button>
              </div>`
-          : currentUser.role === 'encargado'
-            ? `<button class="btn btn-white btn-sm" onclick="goReportFor(${b.id})">📝 Informe</button>`
-            : '<span class="muted">Solo visual</span>';
+          : b.status !== 'Disponible' && (b.owner_discord_id === currentUser.discord_id || b.sub_bosses.includes(currentUser.discord_id))
+            ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 Abrir Panel</button>`
+            : currentUser.role === 'encargado'
+              ? `<button class="btn btn-white btn-sm" onclick="goReportFor(${b.id})">📝 Informe</button>`
+              : '<span class="muted">Solo visual</span>';
 
         return `
           <tr>
             <td>
               <strong>${escapeHtml(b.name)}</strong><br/>
-              <span class="muted">Encargado: ${escapeHtml(b.encargado_name || 'Sin asignar')}</span>
+              <span class="pill pill-gray" style="margin-top:4px;">${escapeHtml(b.business_type || 'Sin categoría')}</span>
             </td>
             <td>
               ${b.owner_name || b.owner_discord_id
@@ -2186,10 +1991,10 @@
               <div class="muted" style="color:#34d399; font-size:0.78rem;">Cap: ${fmtMoney(b.capital)}</div>
             </td>
             <td>
-              <div style="font-size:0.77rem;">
-                <div>👥 Equipo: <strong>${b.workers.length}</strong></div>
-                <div class="muted">Jefe: ${escapeHtml(b.boss_role_id || '—')}</div>
-                <div class="muted">Trab: ${escapeHtml(b.worker_role_id || '—')}</div>
+              <div style="font-size:0.76rem; line-height:1.45;">
+                <div>Sub-jefes: <strong>${b.sub_bosses.length}</strong> · Equipo: <strong>${b.workers.length}</strong></div>
+                <div class="muted">Rol: ${escapeHtml(b.discord_role_id || '—')}</div>
+                <div class="muted">Cat: ${escapeHtml(b.category_id || '—')}</div>
               </div>
             </td>
             <td>${actions}</td>
@@ -2209,8 +2014,11 @@
     function showBotFeedback(msg, sync) {
       if (!sync || !sync.configured) return showToast(msg);
       if (sync.errors && sync.errors.length) return showToast(`${msg} · ⚠️ Bot: ${sync.errors[0]}`);
-      if (sync.applied || sync.removed) return showToast(`${msg} · 🤖 Bot: +${sync.applied} / -${sync.removed} roles.`);
-      showToast(msg);
+      const parts = [];
+      if (sync.applied) parts.push(`+${sync.applied} rol`);
+      if (sync.removed) parts.push(`-${sync.removed} rol`);
+      if (sync.unlocked) parts.push(`🔓 ${sync.unlocked} canal(es)`);
+      return showToast(parts.length ? `${msg} · 🤖 ${parts.join(' · ')}` : msg);
     }
 
     window.renewBusiness = async (id, days = 30) => {
@@ -2220,34 +2028,28 @@
       try {
         const res = await api(`/api/businesses/${id}/renew`, { method: 'POST', body: JSON.stringify({ days }) });
         showToast(`✅ ${res.message}`);
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     };
 
     window.liberateBusiness = async (id) => {
       const biz = businesses.find((b) => b.id === id);
-      if (!confirm(`¿Liberar "${biz ? biz.name : 'este negocio'}"? Quedará Disponible y el bot retirará roles al jefe y equipo.`)) return;
+      if (!confirm(`¿Liberar "${biz ? biz.name : 'este negocio'}"? Quedará Disponible, se quitarán los roles de jefe/sub-jefes y el bot reiniciará los canales de su categoría.`)) return;
       try {
         const res = await api(`/api/businesses/${id}/liberate`, { method: 'POST' });
         showBotFeedback(res.message, res.discordSync);
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     };
 
     window.deleteBusiness = async (id) => {
       const biz = businesses.find((b) => b.id === id);
-      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" junto con su panel y ventas?`)) return;
+      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" junto con su panel, ventas y eventos?`)) return;
       try {
         const res = await api(`/api/businesses/${id}`, { method: 'DELETE' });
         showBotFeedback(res.message, res.discordSync);
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     };
 
-    // MODAL CREAR / EDITAR NEGOCIO
+    // MODAL CREAR / EDITAR NEGOCIO FIVEM
     async function loadEncargados() {
       try {
         encargadosList = await api('/api/encargados');
@@ -2258,62 +2060,121 @@
     }
 
     function refreshRoleDropdowns() {
-      const opts = '<option value="">— Elegir del catálogo —</option>' +
-        rolesCatalog.map((r) => `<option value="${escapeHtml(r.role_id)}">${r.category === 'jefe' ? '👑' : '👷'} ${escapeHtml(r.label)} (${escapeHtml(r.role_id)})</option>`).join('');
-      document.getElementById('biz-boss-role-select').innerHTML = opts;
-      document.getElementById('biz-worker-role-select').innerHTML = opts;
+      document.getElementById('biz-role-catalog-pick').innerHTML =
+        '<option value="">— Elegir rol guardado del catálogo —</option>' +
+        rolesCatalog.map((r) => `<option value="${escapeHtml(r.role_id)}">${escapeHtml(r.label)} (${escapeHtml(r.role_id)})</option>`).join('');
     }
 
-    document.getElementById('biz-boss-role-select').addEventListener('change', (e) => {
-      if (e.target.value) document.getElementById('biz-boss-role-id').value = e.target.value;
+    document.getElementById('biz-role-catalog-pick').addEventListener('change', (e) => {
+      if (e.target.value) document.getElementById('biz-discord-role').value = e.target.value;
     });
-    document.getElementById('biz-worker-role-select').addEventListener('change', (e) => {
-      if (e.target.value) document.getElementById('biz-worker-role-id').value = e.target.value;
+
+    window.toggleAdvSection = () => {
+      const body = document.getElementById('adv-body');
+      const chev = document.getElementById('adv-chevron');
+      const hidden = body.classList.toggle('hidden');
+      chev.textContent = hidden ? '⌄' : '⌃';
+    };
+
+    function syncPortalSwitchWarning() {
+      const active = document.getElementById('biz-portal-active').checked;
+      const dId = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
+      document.getElementById('biz-portal-warn').classList.toggle('hidden', !(active && !dId));
+    }
+
+    document.getElementById('biz-portal-active').addEventListener('change', syncPortalSwitchWarning);
+    document.getElementById('biz-owner-discord').addEventListener('input', syncPortalSwitchWarning);
+
+    function renderFormSubBosses() {
+      const box = document.getElementById('biz-subboss-list');
+      if (!formSubBosses.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = formSubBosses.map((id, idx) => `
+        <div class="cart-row">
+          <span class="discord-copy" onclick="copyText('${escapeHtml(id)}')">${escapeHtml(id)}</span>
+          <button class="btn btn-red btn-sm" type="button" onclick="removeFormSubBoss(${idx})">✕</button>
+        </div>`).join('');
+    }
+
+    window.removeFormSubBoss = (idx) => {
+      formSubBosses.splice(idx, 1);
+      renderFormSubBosses();
+    };
+
+    document.getElementById('btn-add-subboss').addEventListener('click', () => {
+      const inp = document.getElementById('biz-subboss-input');
+      const val = inp.value.replace(/\D/g, '');
+      if (!val) return showToast('Ingresa un ID numérico de Discord para el sub-jefe.');
+      if (!formSubBosses.includes(val)) formSubBosses.push(val);
+      inp.value = '';
+      renderFormSubBosses();
     });
 
     window.openBusinessModal = (id = null) => {
       document.getElementById('biz-form').reset();
       document.getElementById('biz-id').value = id || '';
+      document.getElementById('adv-body').classList.remove('hidden');
+      document.getElementById('adv-chevron').textContent = '⌃';
       refreshRoleDropdowns();
+      formSubBosses = [];
 
       if (id) {
         const b = businesses.find((x) => x.id === id);
         if (!b) return;
-        document.getElementById('biz-modal-title').textContent = `✏️ Editar Negocio · ${b.name}`;
+        document.getElementById('biz-modal-title').textContent = `✏️ EDITAR NEGOCIO · ${b.name}`;
+        document.getElementById('btn-submit-biz').textContent = 'Guardar Cambios';
         document.getElementById('biz-name').value = b.name;
-        document.getElementById('biz-price').value = b.price;
-        document.getElementById('biz-capital').value = b.capital || 0;
-        document.getElementById('biz-encargado').value = b.encargado_user_id || '';
-        document.getElementById('biz-available').value = b.status === 'Disponible' ? '1' : '0';
         document.getElementById('biz-owner-name').value = b.owner_name || '';
         document.getElementById('biz-owner-discord').value = b.owner_discord_id || '';
         document.getElementById('biz-renewal').value = b.renewal_date || '';
-        document.getElementById('biz-boss-role-id').value = b.boss_role_id || '';
-        document.getElementById('biz-worker-role-id').value = b.worker_role_id || '';
+        document.getElementById('biz-price').value = b.price;
+        document.getElementById('biz-capital').value = b.capital || 0;
         document.getElementById('biz-notes').value = b.notes || '';
+        document.getElementById('biz-available').value = b.status === 'Disponible' ? '1' : '0';
+        document.getElementById('biz-portal-active').checked = b.status !== 'Disponible' && Number(b.portal_active) === 1;
+        document.getElementById('biz-type').value = b.business_type || 'Sin categoría';
+        document.getElementById('biz-discord-role').value = b.discord_role_id || '';
+        document.getElementById('biz-category-id').value = b.category_id || '';
+        document.getElementById('biz-encargado').value = b.encargado_user_id || '';
+        formSubBosses = [...(b.sub_bosses || [])];
       } else {
-        document.getElementById('biz-modal-title').textContent = '⊕ Añadir Nuevo Negocio';
-        document.getElementById('biz-capital').value = 0;
-        document.getElementById('biz-available').value = '0';
+        document.getElementById('biz-modal-title').textContent = '🛡️ NUEVO NEGOCIO FIVEM';
+        document.getElementById('btn-submit-biz').textContent = 'Añadir Negocio';
+        document.getElementById('biz-renewal').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('biz-portal-active').checked = true;
+        document.getElementById('biz-type').value = 'Sin categoría';
       }
+
+      renderFormSubBosses();
+      syncPortalSwitchWarning();
       document.getElementById('biz-modal').classList.remove('hidden');
     };
 
     document.getElementById('biz-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('biz-id').value;
+      const pendingSub = document.getElementById('biz-subboss-input').value.replace(/\D/g, '');
+      if (pendingSub && !formSubBosses.includes(pendingSub)) {
+        formSubBosses.push(pendingSub);
+      }
+
       const payload = {
         name: document.getElementById('biz-name').value.trim(),
-        price: Number(document.getElementById('biz-price').value || 0),
-        capital: Number(document.getElementById('biz-capital').value || 0),
-        encargado_user_id: document.getElementById('biz-encargado').value || null,
-        manual_available: document.getElementById('biz-available').value === '1',
         owner_name: document.getElementById('biz-owner-name').value.trim(),
         owner_discord_id: document.getElementById('biz-owner-discord').value.trim(),
         renewal_date: document.getElementById('biz-renewal').value,
-        boss_role_id: document.getElementById('biz-boss-role-id').value.trim(),
-        worker_role_id: document.getElementById('biz-worker-role-id').value.trim(),
-        notes: document.getElementById('biz-notes').value.trim()
+        price: Number(document.getElementById('biz-price').value || 0),
+        capital: Number(document.getElementById('biz-capital').value || 0),
+        notes: document.getElementById('biz-notes').value.trim(),
+        manual_available: document.getElementById('biz-available').value === '1',
+        portal_active: document.getElementById('biz-portal-active').checked,
+        business_type: document.getElementById('biz-type').value,
+        discord_role_id: document.getElementById('biz-discord-role').value.trim(),
+        category_id: document.getElementById('biz-category-id').value.trim(),
+        encargado_user_id: document.getElementById('biz-encargado').value || null,
+        sub_bosses: formSubBosses
       };
 
       try {
@@ -2322,12 +2183,10 @@
           : await api('/api/businesses', { method: 'POST', body: JSON.stringify(payload) });
         closeModal('biz-modal');
         showBotFeedback(res.message, res.discordSync);
-      } catch (err) {
-        showToast(err.message);
-      }
+      } catch (err) { showToast(err.message); }
     });
 
-    // MODAL EQUIPO Y BOT DE ROLES (ADMIN)
+    // MODAL EQUIPO Y BOT (ADMIN)
     window.openRolesStaffModal = (bizId) => {
       const b = businesses.find((x) => x.id === bizId);
       if (!b) return;
@@ -2335,7 +2194,8 @@
       document.getElementById('rs-modal-title').textContent = `👥 Equipo y Roles Bot · ${b.name}`;
       document.getElementById('rs-owner-name').value = b.owner_name || '';
       document.getElementById('rs-owner-discord').value = b.owner_discord_id || '';
-      document.getElementById('rs-boss-role').value = b.boss_role_id || '';
+      document.getElementById('rs-boss-role').value = b.discord_role_id || '';
+      document.getElementById('rs-category-id').value = b.category_id || '';
       document.getElementById('rs-worker-role').value = b.worker_role_id || '';
       modalWorkers = (b.workers || []).map((w) => ({ discord_id: w.discord_id, name: w.name || '', role: w.role || 'Empleado' }));
       renderModalWorkers();
@@ -2382,6 +2242,7 @@
             owner_name: document.getElementById('rs-owner-name').value.trim(),
             owner_discord_id: document.getElementById('rs-owner-discord').value.trim(),
             boss_role_id: document.getElementById('rs-boss-role').value.trim(),
+            category_id: document.getElementById('rs-category-id').value.trim(),
             worker_role_id: document.getElementById('rs-worker-role').value.trim(),
             workers: modalWorkers
           })
@@ -2617,10 +2478,7 @@
     window.reviewEvent = async (id, status) => {
       const note = prompt(`Notas opcionales para el negocio (${status}):`, '') ?? '';
       try {
-        const res = await api(`/api/events/${id}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status, admin_notes: note })
-        });
+        const res = await api(`/api/events/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status, admin_notes: note }) });
         showToast(res.message);
       } catch (err) { showToast(err.message); }
     };
@@ -2704,7 +2562,7 @@
 
     function buildDiff(log) {
       if (!log.before && !log.after) return '';
-      const fields = ['name', 'price', 'capital', 'owner_name', 'owner_discord_id', 'renewal_date', 'status', 'encargado_name', 'boss_role_id', 'worker_role_id', 'role'];
+      const fields = ['name', 'price', 'capital', 'owner_name', 'owner_discord_id', 'renewal_date', 'status', 'business_type', 'discord_role_id', 'category_id', 'role'];
       const lines = [];
       if (log.before && log.after) {
         for (const f of fields) {
@@ -2760,9 +2618,7 @@
       } catch (err) { showToast(err.message); }
     };
 
-    // ==========================
-    // PORTAL B: PANEL PROPIO DE CADA NEGOCIO ("MI NEGOCIO")
-    // ==========================
+    // PORTAL B: PANEL PROPIO DEL NEGOCIO
     window.enterBusinessPortal = async (businessId) => {
       activePortal = 'business';
       activeBizId = Number(businessId);
@@ -2825,9 +2681,9 @@
       document.getElementById('bp-sb-bizname').textContent = b.name;
       document.getElementById('bp-sb-role').textContent = bpOverview.access.panelRole;
 
-      const statusHtml = statusPill(b.status);
-      document.getElementById('bp-sb-status').outerHTML = statusHtml.replace('class="pill', 'id="bp-sb-status" class="pill');
-      document.getElementById('bp-ov-status').outerHTML = statusHtml.replace('class="pill', 'id="bp-ov-status" class="pill');
+      const sHtml = statusPill(b.status);
+      document.getElementById('bp-sb-status').outerHTML = sHtml.replace('class="pill', 'id="bp-sb-status" class="pill');
+      document.getElementById('bp-ov-status').outerHTML = sHtml.replace('class="pill', 'id="bp-ov-status" class="pill');
 
       document.getElementById('bp-ov-name').textContent = b.name;
       document.getElementById('bp-ov-owner').textContent = b.owner_name || 'Sin jefe asignado';
@@ -2837,10 +2693,10 @@
       document.getElementById('bp-ov-capital').textContent = fmtMoney(b.capital);
       document.getElementById('bp-ov-xp').textContent = fmtXP(b.price);
 
-      document.getElementById('bp-renew-sub').textContent = `Cuota mensual del local: ${fmtXP(b.price)}.`;
+      document.getElementById('bp-renew-sub').textContent = `Cuota mensual del negocio: ${fmtXP(b.price)}.`;
       document.getElementById('bp-renew-action').innerHTML = isPrincipal()
         ? `<button class="btn btn-green" type="button" onclick="renewBusiness(${b.id}, 30)">🔄 Renovar +30 días</button>`
-        : `<span class="pill pill-gray">Renovación gestionada por Administración</span>`;
+        : `<span class="pill pill-gray">Cuota: ${fmtXP(b.price)}</span>`;
 
       document.getElementById('bp-capital-card').classList.toggle('hidden', !canManage);
       document.getElementById('bp-item-form-card').classList.toggle('hidden', !canManage);
@@ -2849,12 +2705,10 @@
       document.getElementById('bp-team-form-card').classList.toggle('hidden', !canManage);
       document.getElementById('th-team-actions').classList.toggle('hidden', !canManage);
 
-      // Métricas
       document.getElementById('bp-stat-orders').textContent = bpOverview.stats.orders_count.toLocaleString('es-ES');
       document.getElementById('bp-stat-sales').textContent = bpOverview.stats.total_sales.toLocaleString('es-ES');
       document.getElementById('bp-stat-profit').textContent = bpOverview.stats.total_profit.toLocaleString('es-ES');
 
-      // Empleado de la semana
       const wb = document.getElementById('bp-weekly-board');
       const board = bpOverview.weeklyLeaderboard || [];
       if (!board.length) {
@@ -2883,47 +2737,38 @@
       const amount = Number(inp.value || 0);
       if (!amount || amount <= 0) return showToast('Ingresa un importe mayor a 0.');
       try {
-        const res = await api(`/api/panel/${activeBizId}/capital`, {
-          method: 'POST',
-          body: JSON.stringify({ type, amount })
-        });
+        const res = await api(`/api/panel/${activeBizId}/capital`, { method: 'POST', body: JSON.stringify({ type, amount }) });
         inp.value = '';
         showToast(`✅ ${res.message}`);
       } catch (err) { showToast(err.message); }
     };
 
-    // CALCULADORA
     function renderCalculatorItems() {
       const cats = [...new Set(bpItems.map((i) => i.category || 'General'))];
       const sel = document.getElementById('calc-cat-filter');
-      const currentVal = sel.value;
+      const cur = sel.value;
       sel.innerHTML = '<option value="">Todas</option>' + cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (cats.includes(currentVal)) sel.value = currentVal;
+      if (cats.includes(cur)) sel.value = cur;
 
       const q = (document.getElementById('calc-search').value || '').trim().toLowerCase();
       const cat = sel.value;
-      const filtered = bpItems.filter((i) => {
-        if (cat && i.category !== cat) return false;
-        if (q && !`${i.name} ${i.category}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const filtered = bpItems.filter((i) => (!cat || i.category === cat) && (!q || `${i.name} ${i.category}`.toLowerCase().includes(q)));
 
       const grid = document.getElementById('calc-items-grid');
       if (!bpItems.length) {
-        grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:28px;">Aún no hay productos configurados. Ve a <strong>Ajustes</strong> para añadir ítems a tu calculadora.</div>';
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:26px;">Añade ítems en <strong>Ajustes</strong> para usar la calculadora.</div>';
         return;
       }
       if (!filtered.length) {
-        grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:24px;">No se encontraron productos con ese filtro.</div>';
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:24px;">Sin coincidencias.</div>';
         return;
       }
-
-      grid.innerHTML = filtered.map((item) => `
-        <button class="calc-item-btn" type="button" onclick="addToCart(${item.id})">
-          <span class="calc-item-cat">${escapeHtml(item.category)}</span>
-          <span class="calc-item-name">${escapeHtml(item.name)}</span>
-          <span class="calc-item-price">${fmtMoney(item.sell_price)}</span>
-          <span class="calc-item-profit">Ganancia: ${fmtMoney(item.profit)}</span>
+      grid.innerHTML = filtered.map((it) => `
+        <button class="calc-item-btn" type="button" onclick="addToCart(${it.id})">
+          <span class="calc-item-cat">${escapeHtml(it.category)}</span>
+          <span class="calc-item-name">${escapeHtml(it.name)}</span>
+          <span class="calc-item-price">${fmtMoney(it.sell_price)}</span>
+          <span class="calc-item-profit">Ganancia: ${fmtMoney(it.profit)}</span>
         </button>`).join('');
     }
 
@@ -2931,17 +2776,17 @@
     document.getElementById('calc-cat-filter').addEventListener('change', renderCalculatorItems);
 
     window.addToCart = (itemId) => {
-      const item = bpItems.find((i) => i.id === itemId);
-      if (!item) return;
-      const existing = cart.find((c) => c.item_id === itemId);
-      if (existing) existing.qty += 1;
-      else cart.push({ item_id: item.id, name: item.name, cost_price: item.cost_price, sell_price: item.sell_price, qty: 1 });
+      const it = bpItems.find((i) => i.id === itemId);
+      if (!it) return;
+      const ex = cart.find((c) => c.item_id === itemId);
+      if (ex) ex.qty += 1;
+      else cart.push({ item_id: it.id, name: it.name, cost_price: it.cost_price, sell_price: it.sell_price, qty: 1 });
       renderCart();
     };
 
-    window.changeCartQty = (idx, delta) => {
+    window.changeCartQty = (idx, d) => {
       if (!cart[idx]) return;
-      cart[idx].qty += delta;
+      cart[idx].qty += d;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       renderCart();
     };
@@ -2956,7 +2801,7 @@
     function renderCart() {
       const box = document.getElementById('calc-cart-list');
       if (!cart.length) {
-        box.innerHTML = '<div class="muted text-center" style="padding:18px;">Haz clic en los productos de la izquierda para armar la orden.</div>';
+        box.innerHTML = '<div class="muted text-center" style="padding:18px;">Selecciona ítems para armar una orden.</div>';
       } else {
         box.innerHTML = cart.map((c, idx) => `
           <div class="cart-row">
@@ -2971,7 +2816,6 @@
             </div>
           </div>`).join('');
       }
-
       const cost = cart.reduce((a, c) => a + c.cost_price * c.qty, 0);
       const total = cart.reduce((a, c) => a + c.sell_price * c.qty, 0);
       document.getElementById('cart-cost').textContent = fmtMoney(cost);
@@ -2980,7 +2824,7 @@
     }
 
     document.getElementById('btn-submit-sale').addEventListener('click', async () => {
-      if (!cart.length) return showToast('Agrega al menos un producto a la orden.');
+      if (!cart.length) return showToast('Agrega al menos un ítem a la orden.');
       try {
         const res = await api(`/api/panel/${activeBizId}/sales`, {
           method: 'POST',
@@ -2995,31 +2839,22 @@
       } catch (err) { showToast(err.message); }
     });
 
-    // HISTORIAL DE VENTAS
     function renderBusinessSales() {
       const q = (document.getElementById('sales-search').value || '').trim().toLowerCase();
       const canManage = bpOverview?.access?.canManage;
-      const filtered = bpSales.filter((s) => {
-        if (!q) return true;
-        const itemsTxt = s.items.map((i) => i.name).join(' ');
-        return `${s.seller_name} ${s.client_name} ${s.notes} ${itemsTxt}`.toLowerCase().includes(q);
-      });
-
+      const filtered = bpSales.filter((s) => !q || `${s.seller_name} ${s.client_name} ${s.notes} ${s.items.map((i) => i.name).join(' ')}`.toLowerCase().includes(q));
       const tbody = document.getElementById('bp-sales-tbody');
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="${canManage ? 7 : 6}" class="empty-cell">Aún no hay ventas registradas.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.map((s) => `
         <tr>
           <td style="white-space:nowrap;">${fmtDateTime(s.created_at)}</td>
           <td><strong>${escapeHtml(s.seller_name)}</strong></td>
           <td>${escapeHtml(s.client_name || '—')}</td>
           <td>
-            <div style="font-size:0.8rem;">
-              ${s.items.map((i) => `${i.qty}x ${escapeHtml(i.name)}`).join(', ')}
-            </div>
+            <div style="font-size:0.8rem;">${s.items.map((i) => `${i.qty}x ${escapeHtml(i.name)}`).join(', ')}</div>
             ${s.notes ? `<div class="muted" style="font-size:0.74rem; margin-top:2px;">Nota: ${escapeHtml(s.notes)}</div>` : ''}
           </td>
           <td><strong style="color:#34d399;">${fmtMoney(s.total_sale)}</strong></td>
@@ -3031,18 +2866,15 @@
     document.getElementById('sales-search').addEventListener('input', renderBusinessSales);
 
     window.deleteSale = async (saleId) => {
-      if (!confirm('¿Eliminar esta venta del historial? Se restará su beneficio del capital.')) return;
-      try {
-        await api(`/api/panel/${activeBizId}/sales/${saleId}`, { method: 'DELETE' });
-        showToast('Venta eliminada.');
-      } catch (err) { showToast(err.message); }
+      if (!confirm('¿Eliminar esta venta?')) return;
+      try { await api(`/api/panel/${activeBizId}/sales/${saleId}`, { method: 'DELETE' }); showToast('Venta eliminada.'); }
+      catch (err) { showToast(err.message); }
     };
 
-    // SOLICITAR EVENTO (NEGOCIO -> ADMIN EVENTOS)
     function renderBusinessEvents() {
       const tbody = document.getElementById('bp-events-tbody');
       if (!bpEvents.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">No has enviado solicitudes de eventos todavía.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">Aún no has enviado solicitudes de eventos.</td></tr>';
         return;
       }
       tbody.innerHTML = bpEvents.map((e) => `
@@ -3076,13 +2908,12 @@
       } catch (err) { showToast(err.message); }
     });
 
-    // AJUSTES (ÍTEMS DE LA CALCULADORA)
     function renderBusinessSettingsItems() {
       const canManage = bpOverview?.access?.canManage;
       document.getElementById('bp-items-count').textContent = bpItems.length;
       const tbody = document.getElementById('bp-items-tbody');
       if (!bpItems.length) {
-        tbody.innerHTML = `<tr><td colspan="${canManage ? 6 : 5}" class="empty-cell">Todavía no has añadido productos a la calculadora.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${canManage ? 6 : 5}" class="empty-cell">Sin ítems configurados.</td></tr>`;
         return;
       }
       tbody.innerHTML = bpItems.map((it) => `
@@ -3138,21 +2969,18 @@
           showToast('Ítem actualizado.');
         } else {
           await api(`/api/panel/${activeBizId}/items`, { method: 'POST', body: JSON.stringify(payload) });
-          showToast('Ítem agregado a la calculadora.');
+          showToast('Ítem agregado.');
         }
         resetItemForm();
       } catch (err) { showToast(err.message); }
     });
 
     window.deleteItem = async (id) => {
-      if (!confirm('¿Eliminar este ítem de la calculadora?')) return;
-      try {
-        await api(`/api/panel/${activeBizId}/items/${id}`, { method: 'DELETE' });
-        showToast('Ítem eliminado.');
-      } catch (err) { showToast(err.message); }
+      if (!confirm('¿Eliminar este ítem?')) return;
+      try { await api(`/api/panel/${activeBizId}/items/${id}`, { method: 'DELETE' }); showToast('Ítem eliminado.'); }
+      catch (err) { showToast(err.message); }
     };
 
-    // EQUIPO DEL NEGOCIO
     function renderBusinessTeam() {
       const canManage = bpOverview?.access?.canManage;
       const rows = [];
@@ -3160,23 +2988,32 @@
       if (bpTeam.owner && (bpTeam.owner.name || bpTeam.owner.discord_id)) {
         rows.push(`
           <tr>
-            <td><strong>${escapeHtml(bpTeam.owner.name || 'Jefe Principal')}</strong></td>
+            <td><strong>${escapeHtml(bpTeam.owner.name || 'Jefe')}</strong></td>
             <td><span class="discord-copy" onclick="copyText('${escapeHtml(bpTeam.owner.discord_id)}')">${escapeHtml(bpTeam.owner.discord_id || '—')}</span></td>
-            <td><span class="pill pill-purple">👑 JEFE</span></td>
+            <td><span class="pill pill-purple">JEFE</span></td>
             ${canManage ? '<td><span class="muted">Titular</span></td>' : ''}
-          </tr>
-        `);
+          </tr>`);
+      }
+
+      for (const sbId of bpTeam.sub_bosses || []) {
+        rows.push(`
+          <tr>
+            <td><strong>Sub-jefe</strong></td>
+            <td><span class="discord-copy" onclick="copyText('${escapeHtml(sbId)}')">${escapeHtml(sbId)}</span></td>
+            <td><span class="pill pill-blue">SUB-JEFE</span></td>
+            ${canManage ? `<td><button class="btn btn-red btn-sm" onclick="removeTeamMember('${escapeHtml(sbId)}')">✕ Quitar</button></td>` : ''}
+          </tr>`);
       }
 
       for (const m of bpTeam.members || []) {
+        if ((bpTeam.sub_bosses || []).includes(m.discord_id)) continue;
         rows.push(`
           <tr>
             <td><strong>${escapeHtml(m.name || 'Miembro')}</strong></td>
             <td><span class="discord-copy" onclick="copyText('${escapeHtml(m.discord_id)}')">${escapeHtml(m.discord_id)}</span></td>
             <td>${m.role === 'Sub-usuario' ? '<span class="pill pill-blue">SUB-USUARIO</span>' : '<span class="pill pill-gray">EMPLEADO</span>'}</td>
             ${canManage ? `<td><button class="btn btn-red btn-sm" onclick="removeTeamMember('${escapeHtml(m.discord_id)}')">✕ Quitar</button></td>` : ''}
-          </tr>
-        `);
+          </tr>`);
       }
 
       document.getElementById('bp-team-tbody').innerHTML = rows.length
@@ -3201,16 +3038,14 @@
     });
 
     window.removeTeamMember = async (discordId) => {
-      if (!confirm(`¿Retirar al usuario ${discordId} del equipo de este negocio?`)) return;
+      if (!confirm(`¿Retirar a ${discordId} del equipo de este negocio?`)) return;
       try {
         const res = await api(`/api/panel/${activeBizId}/team/${discordId}`, { method: 'DELETE' });
         showBotFeedback(res.message, res.discordSync);
       } catch (err) { showToast(err.message); }
     };
 
-    // ==========================
-    // TIEMPO REAL (SOCKET.IO)
-    // ==========================
+    // TIEMPO REAL
     socket.on('businesses:updated', () => {
       if (activePortal === 'admin') loadBusinesses();
     });
