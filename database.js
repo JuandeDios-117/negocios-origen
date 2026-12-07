@@ -6,7 +6,7 @@ const db = createClient({
 });
 
 async function initDB() {
-  // Usuarios del panel (exclusivo Discord OAuth2)
+  // Usuarios autenticados con Discord OAuth2
   await db.execute(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,7 +18,7 @@ async function initDB() {
     )
   `);
 
-  // Catálogo de IDs de roles de Discord para negocios
+  // Catálogo de IDs de roles de Discord
   await db.execute(`
     CREATE TABLE IF NOT EXISTS discord_roles (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -29,12 +29,13 @@ async function initDB() {
     )
   `);
 
-  // Censo de negocios
+  // Censo general de negocios (price = Precio mensual en XP, capital = Caja en $)
   await db.execute(`
     CREATE TABLE IF NOT EXISTS businesses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       price REAL NOT NULL DEFAULT 0,
+      capital REAL NOT NULL DEFAULT 0,
       owner_name TEXT DEFAULT '',
       owner_discord_id TEXT DEFAULT '',
       renewal_date TEXT DEFAULT '',
@@ -49,7 +50,73 @@ async function initDB() {
     )
   `);
 
-  // Informes semanales de negocios
+  // Equipo con acceso al panel propio de cada negocio
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS business_team (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      business_id INTEGER NOT NULL,
+      discord_id TEXT NOT NULL,
+      name TEXT DEFAULT '',
+      role TEXT NOT NULL DEFAULT 'Empleado',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(business_id, discord_id)
+    )
+  `);
+
+  // Productos / servicios de la calculadora de cada negocio (Ajustes)
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS business_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      business_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      category TEXT DEFAULT 'General',
+      cost_price REAL NOT NULL DEFAULT 0,
+      sell_price REAL NOT NULL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Historial de ventas registradas desde la calculadora de cada negocio
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS business_sales (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      business_id INTEGER NOT NULL,
+      seller_user_id INTEGER,
+      seller_name TEXT NOT NULL,
+      seller_discord_id TEXT NOT NULL,
+      items_json TEXT NOT NULL DEFAULT '[]',
+      total_sale REAL NOT NULL DEFAULT 0,
+      total_cost REAL NOT NULL DEFAULT 0,
+      total_profit REAL NOT NULL DEFAULT 0,
+      client_name TEXT DEFAULT '',
+      notes TEXT DEFAULT '',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Solicitudes de eventos enviadas desde cada negocio hacia Administración -> Eventos
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS business_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      business_id INTEGER NOT NULL,
+      business_name TEXT NOT NULL,
+      requester_user_id INTEGER,
+      requester_name TEXT NOT NULL,
+      requester_discord_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      event_date TEXT DEFAULT '',
+      event_time TEXT DEFAULT '',
+      location TEXT DEFAULT '',
+      description TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'Pendiente',
+      admin_notes TEXT DEFAULT '',
+      reviewed_by TEXT DEFAULT '',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Informes semanales de encargados
   await db.execute(`
     CREATE TABLE IF NOT EXISTS weekly_reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,7 +133,7 @@ async function initDB() {
     )
   `);
 
-  // Auditoría detallada con snapshots para revertir cambios
+  // Auditoría detallada con opción de revertir
   await db.execute(`
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,8 +152,20 @@ async function initDB() {
     )
   `);
 
+  // Migración segura para bases de datos ya creadas en Turso
+  const safeMigrations = [
+    'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0'
+  ];
+  for (const sql of safeMigrations) {
+    try {
+      await db.execute(sql);
+    } catch {
+      // Ya existe la columna
+    }
+  }
+
   const mode = process.env.TURSO_DATABASE_URL ? 'Turso (Nube)' : 'SQLite Local';
-  console.log(`✅ Base de datos de Negocios lista en modo: ${mode}`);
+  console.log(`✅ Base de datos Dual de Negocios lista en modo: ${mode}`);
 }
 
 module.exports = { db, initDB };
