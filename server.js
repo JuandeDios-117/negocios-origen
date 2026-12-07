@@ -1,0 +1,1294 @@
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { Server } = require('socket.io');
+const { db, initDB } = require('./database');
+
+const app = express();
+app.set('trust proxy', 1);
+
+const server = http.createServer(app);
+const io = new Server(server);
+
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'clave_secreta_negocios_origen_2026';
+
+// Configuración Discord OAuth2 y Bot (desde Environment Variables en Render)
+const DISCORD_CLIENT_ID = (process.env.DISCORD_CLIENT_ID || '').trim();
+const DISCORD_CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').trim();
+const DISCORD_REDIRECT_URI = (process.env.DISCORD_REDIRECT_URI || '').trim();
+const DISCORD_BOT_TOKEN = (process.env.DISCORD_BOT_TOKEN || '').trim();
+const DISCORD_GUILD_ID = (process.env.DISCORD_GUILD_ID || '').trim();
+const DISCORD_GLOBAL_BOSS_ROLE_ID = (process.env.DISCORD_GLOBAL_BOSS_ROLE_ID || '').trim();
+
+const EXPIRING_SOON_DAYS = 5;
+const STOCK_OPTIONS = ['Sí', 'No'];
+const ACTIVITY_OPTIONS = ['Sí', 'No', 'Nula'];
+const SANCTION_OPTIONS = ['Ninguna', 'Aviso', 'Warn', 'Multa', 'Cierre Temporal', 'Retiro de Negocio'];
+
+app.use(express.json());
+
+// Servir solo index.html y logo.png
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/logo.png', (req, res) => {
+  const logoPath = path.join(__dirname, 'logo.png');
+  if (fs.existsSync(logoPath)) return res.sendFile(logoPath);
+  return res.status(404).end();
+});
+
+// ========================
+// UTILIDADES DE FECHAS Y ESTADOS
+// ========================
+
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function addDaysISO(baseDateStr, days) {
+  const base = baseDateStr && /^\d{4}-\d{2}-\d{2}$/.test(baseDateStr) ? baseDateStr : todayISO();
+  const [y, m, d] = base.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysFromToday(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const targetUtc = Date.UTC(y, m - 1, d);
+  return Math.floor((targetUtc - todayUtc) / 86400000);
+}
+
+function computeBusinessStatus(row) {
+  const hasOwner = Boolean((row.owner_name || '').trim() || (row.owner_discord_id || '').trim());
+  if (Number(row.manual_available) === 1 || !hasOwner) {
+    return { status: 'Disponible', days_left: null };
+  }
+  const daysLeft = diffDaysFromToday(row.renewal_date);
+  if (daysLeft === null) return { status: 'Activo', days_left: null };
+  if (daysLeft < 0) return { status: 'Expirado', days_left: daysLeft };
+  if (daysLeft <= EXPIRING_SOON_DAYS) return { status: 'Vence pronto', days_left: daysLeft };
+  return { status: 'Activo', days_left: daysLeft };
+}
+
+function parseWorkers(raw) {
+  let list = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw || '[]');
+      if (Array.isArray(parsed)) list = parsed;
+    } catch {
+      list = [];
+    }
+  }
+  const seen = new Set();
+  const clean = [];
+  for (const item of list) {
+    const discord_id = String(typeof item === 'string' ? item : item?.discord_id || '').trim();
+    const name = String(typeof item === 'object' ? item?.name || '' : '').trim();
+    if (discord_id && !seen.has(discord_id)) {
+      seen.add(discord_id);
+      clean.push({ discord_id, name });
+    }
+  }
+  return clean;
+}
+
+function formatUser(row) {
+  return {
+    id: Number(row.id),
+    name: row.name,
+    discord_id: row.discord_id,
+    avatar_url: row.avatar_url || '',
+    role: row.role,
+    created_at: row.created_at
+  };
+}
+
+function formatBusiness(row) {
+  const { status, days_left } = computeBusinessStatus(row);
+  return {
+    id: Number(row.id),
+    name: row.name,
+    price: Number(row.price || 0),
+    owner_name: row.owner_name || '',
+    owner_discord_id: row.owner_discord_id || '',
+    renewal_date: row.renewal_date || '',
+    manual_available: Number(row.manual_available || 0),
+    encargado_user_id: row.encargado_user_id ? Number(row.encargado_user_id) : null,
+    encargado_name: row.encargado_name || '',
+    boss_role_id: row.boss_role_id || '',
+    worker_role_id: row.worker_role_id || '',
+    workers: parseWorkers(row.workers_json),
+    notes: row.notes || '',
+    status,
+    days_left,
+    created_at: row.created_at,
+    updated_at: row.updated_at
+  };
+}
+
+// ========================
+// BOT DE DISCORD (API REST DIRECTA)
+// ========================
+
+function isBotConfigured() {
+  return Boolean(DISCORD_BOT_TOKEN && DISCORD_GUILD_ID);
+}
+
+async function discordRoleRequest(method, discordUserId, roleId) {
+  if (!isBotConfigured() || !discordUserId || !roleId) {
+    return { ok: false, skipped: true };
+  }
+  const cleanUser = String(discordUserId).replace(/\D/g, '');
+  const cleanRole = String(roleId).replace(/\D/g, '');
+  if (!cleanUser || !cleanRole) {
+    return { ok: false, error: `ID inválido (usuario: ${discordUserId}, rol: ${roleId})` };
+  }
+
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/guilds/${DISCORD_GUILD_ID}/members/${cleanUser}/roles/${cleanRole}`,
+      {
+        method,
+        headers: {
+          Authorization: `Bot ${DISCORD_BOT_TOKEN}`,
+          'X-Audit-Log-Reason': encodeURIComponent('Panel de Negocios Origen RP')
+        }
+      }
+    );
+    if (res.ok || res.status === 204) return { ok: true };
+    const errBody = await res.json().catch(() => ({}));
+    return {
+      ok: false,
+      error: `Discord (${res.status}): ${errBody.message || 'Sin permisos o usuario fuera del servidor'}`
+    };
+  } catch (err) {
+    return { ok: false, error: `Error de red con Discord: ${err.message}` };
+  }
+}
+
+async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
+  if (!isBotConfigured()) {
+    return { configured: false, applied: 0, removed: 0, errors: [] };
+  }
+
+  const desiredPairs = new Set();
+  const previousPairs = new Set();
+
+  const collectPairs = (biz, targetSet) => {
+    if (!biz) return;
+    const bossId = (biz.owner_discord_id || '').trim();
+    const isAvail = Number(biz.manual_available) === 1 || !bossId;
+    if (!isAvail && bossId) {
+      if (biz.boss_role_id) targetSet.add(`${bossId}:${biz.boss_role_id}`);
+      if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${bossId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
+    }
+    if (!isAvail && biz.worker_role_id) {
+      const workers = Array.isArray(biz.workers) ? biz.workers : parseWorkers(biz.workers_json);
+      for (const w of workers) {
+        if (w.discord_id) targetSet.add(`${w.discord_id}:${biz.worker_role_id}`);
+      }
+    }
+  };
+
+  collectPairs(oldBiz, previousPairs);
+  collectPairs(newBiz, desiredPairs);
+
+  let applied = 0;
+  let removed = 0;
+  const errors = [];
+
+  for (const pair of previousPairs) {
+    if (!desiredPairs.has(pair)) {
+      const [uId, rId] = pair.split(':');
+      const r = await discordRoleRequest('DELETE', uId, rId);
+      if (r.ok) removed++;
+      else if (r.error) errors.push(r.error);
+    }
+  }
+
+  for (const pair of desiredPairs) {
+    if (!previousPairs.has(pair) || !oldBiz) {
+      const [uId, rId] = pair.split(':');
+      const r = await discordRoleRequest('PUT', uId, rId);
+      if (r.ok) applied++;
+      else if (r.error) errors.push(r.error);
+    }
+  }
+
+  return { configured: true, applied, removed, errors };
+}
+
+// ========================
+// AUDITORÍA
+// ========================
+
+async function recordAudit({ user, action, entity_type, entity_id, summary, before = null, after = null }) {
+  try {
+    await db.execute({
+      sql: `INSERT INTO audit_logs
+            (actor_user_id, actor_name, actor_discord_id, action, entity_type, entity_id, summary, before_json, after_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        user ? user.id : null,
+        user ? user.name : 'Sistema',
+        user ? user.discord_id : '0',
+        action,
+        entity_type,
+        entity_id || null,
+        summary,
+        before ? JSON.stringify(before) : null,
+        after ? JSON.stringify(after) : null
+      ]
+    });
+    io.emit('audit:updated');
+  } catch (err) {
+    console.error('Error registrando auditoría:', err);
+  }
+}
+
+// ========================
+// MIDDLEWARES DE SEGURIDAD
+// ========================
+
+async function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Token no proporcionado' });
+  }
+  try {
+    const decoded = jwt.verify(authHeader.split(' ')[1], JWT_SECRET);
+    const result = await db.execute({
+      sql: 'SELECT id, name, discord_id, avatar_url, role, created_at FROM users WHERE id = ?',
+      args: [decoded.id]
+    });
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Usuario no encontrado' });
+    }
+    req.user = formatUser(result.rows[0]);
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Sesión inválida o expirada' });
+  }
+}
+
+function requireApproved(req, res, next) {
+  if (!['owner', 'principal', 'encargado', 'visual'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Tu cuenta aún no tiene acceso autorizado' });
+  }
+  next();
+}
+
+function requirePrincipal(req, res, next) {
+  if (!['owner', 'principal'].includes(req.user.role)) {
+    return res.status(403).json({ error: 'Solo el Propietario o un Encargado Principal puede realizar esta acción' });
+  }
+  next();
+}
+
+// ========================
+// CONFIG & DISCORD OAUTH2
+// ========================
+
+app.get('/api/config', (req, res) => {
+  res.json({
+    oauthEnabled: Boolean(DISCORD_CLIENT_ID && DISCORD_CLIENT_SECRET),
+    botConfigured: isBotConfigured(),
+    globalBossRoleConfigured: Boolean(DISCORD_GLOBAL_BOSS_ROLE_ID),
+    expiringSoonDays: EXPIRING_SOON_DAYS,
+    stockOptions: STOCK_OPTIONS,
+    activityOptions: ACTIVITY_OPTIONS,
+    sanctionOptions: SANCTION_OPTIONS
+  });
+});
+
+function getRedirectUri(req) {
+  return DISCORD_REDIRECT_URI || `${req.protocol}://${req.get('host')}/auth/discord/callback`;
+}
+
+app.get('/auth/discord', (req, res) => {
+  if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET) {
+    return res.redirect('/?auth_error=' + encodeURIComponent('Falta configurar DISCORD_CLIENT_ID y DISCORD_CLIENT_SECRET en Render.'));
+  }
+  const params = new URLSearchParams({
+    client_id: DISCORD_CLIENT_ID,
+    redirect_uri: getRedirectUri(req),
+    response_type: 'code',
+    scope: 'identify'
+  });
+  res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
+});
+
+app.get('/auth/discord/callback', async (req, res) => {
+  try {
+    const code = req.query.code;
+    if (!code) {
+      return res.redirect('/?auth_error=' + encodeURIComponent('Inicio de sesión cancelado en Discord.'));
+    }
+
+    const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: DISCORD_CLIENT_ID,
+        client_secret: DISCORD_CLIENT_SECRET,
+        grant_type: 'authorization_code',
+        code: String(code),
+        redirect_uri: getRedirectUri(req)
+      })
+    });
+
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      console.error('Error OAuth2 token:', tokenData);
+      return res.redirect('/?auth_error=' + encodeURIComponent('Error al validar sesión con Discord. Revisa tu Redirect URI.'));
+    }
+
+    const meRes = await fetch('https://discord.com/api/users/@me', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const dUser = await meRes.json();
+    if (!meRes.ok || !dUser.id) {
+      return res.redirect('/?auth_error=' + encodeURIComponent('No se pudo leer tu perfil de Discord.'));
+    }
+
+    const discordId = String(dUser.id);
+    const displayName = dUser.global_name || dUser.username || `Usuario ${discordId.slice(-4)}`;
+    const avatarUrl = dUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordId}/${dUser.avatar}.png?size=128`
+      : '';
+
+    const existing = await db.execute({
+      sql: 'SELECT * FROM users WHERE discord_id = ?',
+      args: [discordId]
+    });
+
+    let userId;
+    if (existing.rows.length > 0) {
+      userId = Number(existing.rows[0].id);
+      await db.execute({
+        sql: 'UPDATE users SET name = ?, avatar_url = ? WHERE id = ?',
+        args: [displayName, avatarUrl, userId]
+      });
+    } else {
+      const countRes = await db.execute('SELECT COUNT(*) as total FROM users');
+      const totalUsers = Number(countRes.rows[0].total);
+      const ownerEnv = (process.env.OWNER_DISCORD_ID || '').trim();
+      const isOwner = totalUsers === 0 || (ownerEnv !== '' && ownerEnv === discordId);
+      const role = isOwner ? 'owner' : 'pendiente';
+      const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 8);
+
+      const ins = await db.execute({
+        sql: 'INSERT INTO users (name, discord_id, avatar_url, password_hash, role) VALUES (?, ?, ?, ?, ?)',
+        args: [displayName, discordId, avatarUrl, dummyHash, role]
+      });
+      userId = Number(ins.lastInsertRowid);
+      io.emit('users:updated');
+    }
+
+    const jwtToken = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '7d' });
+    res.redirect(`/#token=${jwtToken}`);
+  } catch (err) {
+    console.error('Error en callback de Discord:', err);
+    res.redirect('/?auth_error=' + encodeURIComponent('Error interno conectando con Discord.'));
+  }
+});
+
+// Respaldo: registro/login manual con ID de Discord + Contraseña
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const name = (req.body.name || '').trim();
+    const discord_id = (req.body.discord_id || '').trim();
+    const password = req.body.password || '';
+
+    if (!name || !discord_id || password.length < 6) {
+      return res.status(400).json({ error: 'Completa nombre, ID de Discord y contraseña (mínimo 6 caracteres).' });
+    }
+
+    const existing = await db.execute({ sql: 'SELECT id FROM users WHERE discord_id = ?', args: [discord_id] });
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: 'Ese ID de Discord ya está registrado.' });
+    }
+
+    const countRes = await db.execute('SELECT COUNT(*) as total FROM users');
+    const totalUsers = Number(countRes.rows[0].total);
+    const ownerEnv = (process.env.OWNER_DISCORD_ID || '').trim();
+    const isOwner = totalUsers === 0 || (ownerEnv !== '' && ownerEnv === discord_id);
+    const role = isOwner ? 'owner' : 'pendiente';
+    const password_hash = await bcrypt.hash(password, 10);
+
+    const ins = await db.execute({
+      sql: 'INSERT INTO users (name, discord_id, password_hash, role) VALUES (?, ?, ?, ?)',
+      args: [name, discord_id, password_hash, role]
+    });
+
+    const userId = Number(ins.lastInsertRowid);
+    const token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '7d' });
+    io.emit('users:updated');
+    res.status(201).json({ token, user: { id: userId, name, discord_id, avatar_url: '', role } });
+  } catch (err) {
+    console.error('Error en register:', err);
+    res.status(500).json({ error: 'Error interno al crear la cuenta.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const discord_id = (req.body.discord_id || '').trim();
+    const password = req.body.password || '';
+
+    const result = await db.execute({ sql: 'SELECT * FROM users WHERE discord_id = ?', args: [discord_id] });
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: 'Credenciales incorrectas.' });
+    }
+
+    const row = result.rows[0];
+    const valid = row.password_hash ? await bcrypt.compare(password, row.password_hash) : false;
+    if (!valid) {
+      return res.status(401).json({ error: 'Credenciales incorrectas (o usa Iniciar sesión con Discord).' });
+    }
+
+    const user = formatUser(row);
+    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ token, user });
+  } catch (err) {
+    console.error('Error en login:', err);
+    res.status(500).json({ error: 'Error interno al iniciar sesión.' });
+  }
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ user: req.user });
+});
+
+// ========================
+// CATÁLOGO DE IDS DE ROLES DISCORD
+// ========================
+
+app.get('/api/discord-roles', requireAuth, requireApproved, async (req, res) => {
+  try {
+    const result = await db.execute('SELECT * FROM discord_roles ORDER BY category ASC, label ASC');
+    res.json(
+      result.rows.map((r) => ({
+        id: Number(r.id),
+        label: r.label,
+        role_id: r.role_id,
+        category: r.category,
+        created_at: r.created_at
+      }))
+    );
+  } catch (err) {
+    console.error('Error al listar roles Discord:', err);
+    res.status(500).json({ error: 'Error al cargar catálogo de roles.' });
+  }
+});
+
+app.post('/api/discord-roles', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const label = (req.body.label || '').trim();
+    const role_id = (req.body.role_id || '').replace(/\D/g, '');
+    const category = ['jefe', 'trabajador', 'general'].includes(req.body.category) ? req.body.category : 'jefe';
+
+    if (!label || !role_id) {
+      return res.status(400).json({ error: 'Ingresa el nombre del rol y su ID numérico de Discord.' });
+    }
+
+    const exists = await db.execute({ sql: 'SELECT id FROM discord_roles WHERE role_id = ?', args: [role_id] });
+    if (exists.rows.length > 0) {
+      return res.status(409).json({ error: 'Esa ID de rol ya está guardada en el catálogo.' });
+    }
+
+    const ins = await db.execute({
+      sql: 'INSERT INTO discord_roles (label, role_id, category) VALUES (?, ?, ?)',
+      args: [label, role_id, category]
+    });
+    const newId = Number(ins.lastInsertRowid);
+
+    await recordAudit({
+      user: req.user,
+      action: 'CREATE_ROLE_CATALOG',
+      entity_type: 'role_catalog',
+      entity_id: newId,
+      summary: `Guardó el rol de Discord "${label}" (${role_id}) como ${category}.`,
+      after: { id: newId, label, role_id, category }
+    });
+
+    io.emit('roles:updated');
+    res.status(201).json({ id: newId, message: 'Rol guardado en el catálogo.' });
+  } catch (err) {
+    console.error('Error guardando rol Discord:', err);
+    res.status(500).json({ error: 'No se pudo guardar el rol.' });
+  }
+});
+
+app.delete('/api/discord-roles/:id', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldRes = await db.execute({ sql: 'SELECT * FROM discord_roles WHERE id = ?', args: [id] });
+    if (oldRes.rows.length === 0) return res.status(404).json({ error: 'Rol no encontrado.' });
+    const oldRow = oldRes.rows[0];
+
+    await db.execute({ sql: 'DELETE FROM discord_roles WHERE id = ?', args: [id] });
+
+    await recordAudit({
+      user: req.user,
+      action: 'DELETE_ROLE_CATALOG',
+      entity_type: 'role_catalog',
+      entity_id: id,
+      summary: `Eliminó el rol del catálogo "${oldRow.label}" (${oldRow.role_id}).`,
+      before: { id, label: oldRow.label, role_id: oldRow.role_id, category: oldRow.category }
+    });
+
+    io.emit('roles:updated');
+    res.json({ message: 'Rol eliminado del catálogo.' });
+  } catch (err) {
+    console.error('Error eliminando rol Discord:', err);
+    res.status(500).json({ error: 'No se pudo eliminar el rol.' });
+  }
+});
+
+// ========================
+// NEGOCIOS (CENSO + RENOVAR + LIBERAR + PERSONAL/BOT)
+// ========================
+
+async function fetchBusinessById(id) {
+  const res = await db.execute({
+    sql: `SELECT b.*, u.name AS encargado_name
+          FROM businesses b
+          LEFT JOIN users u ON u.id = b.encargado_user_id
+          WHERE b.id = ?`,
+    args: [id]
+  });
+  return res.rows.length > 0 ? formatBusiness(res.rows[0]) : null;
+}
+
+app.get('/api/businesses', requireAuth, requireApproved, async (req, res) => {
+  try {
+    let sql = `
+      SELECT b.*, u.name AS encargado_name
+      FROM businesses b
+      LEFT JOIN users u ON u.id = b.encargado_user_id
+    `;
+    const args = [];
+
+    if (req.user.role === 'encargado') {
+      sql += ' WHERE b.encargado_user_id = ?';
+      args.push(req.user.id);
+    }
+    sql += ' ORDER BY b.name ASC';
+
+    const result = await db.execute({ sql, args });
+    res.json(result.rows.map(formatBusiness));
+  } catch (err) {
+    console.error('Error cargando negocios:', err);
+    res.status(500).json({ error: 'No se pudo cargar el censo de negocios.' });
+  }
+});
+
+app.get('/api/encargados', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const result = await db.execute(`
+      SELECT id, name, discord_id, role
+      FROM users
+      WHERE role IN ('owner', 'principal', 'encargado')
+      ORDER BY name ASC
+    `);
+    res.json(
+      result.rows.map((u) => ({
+        id: Number(u.id),
+        name: u.name,
+        discord_id: u.discord_id,
+        role: u.role
+      }))
+    );
+  } catch (err) {
+    console.error('Error cargando encargados:', err);
+    res.status(500).json({ error: 'Error al cargar encargados.' });
+  }
+});
+
+app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const name = (req.body.name || '').trim();
+    const price = Number(req.body.price || 0);
+    const owner_name = (req.body.owner_name || '').trim();
+    const owner_discord_id = (req.body.owner_discord_id || '').trim();
+    const manual_available = req.body.manual_available || (!owner_name && !owner_discord_id) ? 1 : 0;
+    const renewal_date = manual_available ? '' : (req.body.renewal_date || '').trim() || addDaysISO(todayISO(), 30);
+    const encargado_user_id = req.body.encargado_user_id ? Number(req.body.encargado_user_id) : null;
+    const boss_role_id = (req.body.boss_role_id || '').replace(/\D/g, '');
+    const worker_role_id = (req.body.worker_role_id || '').replace(/\D/g, '');
+    const workers = parseWorkers(req.body.workers);
+    const notes = (req.body.notes || '').trim();
+
+    if (!name) return res.status(400).json({ error: 'El nombre del negocio es obligatorio.' });
+
+    const ins = await db.execute({
+      sql: `INSERT INTO businesses
+            (name, price, owner_name, owner_discord_id, renewal_date, manual_available, encargado_user_id, boss_role_id, worker_role_id, workers_json, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        name,
+        price,
+        manual_available ? '' : owner_name,
+        manual_available ? '' : owner_discord_id,
+        renewal_date,
+        manual_available,
+        encargado_user_id,
+        boss_role_id,
+        worker_role_id,
+        JSON.stringify(manual_available ? [] : workers),
+        notes
+      ]
+    });
+
+    const newId = Number(ins.lastInsertRowid);
+    const createdBiz = await fetchBusinessById(newId);
+    const discordSync = await syncBusinessRolesWithDiscord(null, createdBiz);
+
+    await recordAudit({
+      user: req.user,
+      action: 'CREATE_BUSINESS',
+      entity_type: 'business',
+      entity_id: newId,
+      summary: `Creó el negocio "${createdBiz.name}" (${createdBiz.status}) · Precio: $${createdBiz.price.toLocaleString()}.`,
+      after: createdBiz
+    });
+
+    io.emit('businesses:updated');
+    res.status(201).json({ id: newId, business: createdBiz, discordSync, message: 'Negocio creado correctamente.' });
+  } catch (err) {
+    console.error('Error creando negocio:', err);
+    res.status(500).json({ error: 'Error al registrar el negocio.' });
+  }
+});
+
+app.put('/api/businesses/:id', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldBiz = await fetchBusinessById(id);
+    if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+
+    const name = (req.body.name || '').trim();
+    const price = Number(req.body.price || 0);
+    const owner_name = (req.body.owner_name || '').trim();
+    const owner_discord_id = (req.body.owner_discord_id || '').trim();
+    const manual_available = req.body.manual_available || (!owner_name && !owner_discord_id) ? 1 : 0;
+    const renewal_date = manual_available ? '' : (req.body.renewal_date || '').trim() || oldBiz.renewal_date || addDaysISO(todayISO(), 30);
+    const encargado_user_id = req.body.encargado_user_id ? Number(req.body.encargado_user_id) : null;
+    const boss_role_id = (req.body.boss_role_id || '').replace(/\D/g, '');
+    const worker_role_id = (req.body.worker_role_id || '').replace(/\D/g, '');
+    const workers = req.body.workers !== undefined ? parseWorkers(req.body.workers) : oldBiz.workers;
+    const notes = (req.body.notes || '').trim();
+
+    if (!name) return res.status(400).json({ error: 'El nombre del negocio es obligatorio.' });
+
+    await db.execute({
+      sql: `UPDATE businesses SET
+            name = ?, price = ?, owner_name = ?, owner_discord_id = ?, renewal_date = ?,
+            manual_available = ?, encargado_user_id = ?, boss_role_id = ?, worker_role_id = ?,
+            workers_json = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?`,
+      args: [
+        name,
+        price,
+        manual_available ? '' : owner_name,
+        manual_available ? '' : owner_discord_id,
+        renewal_date,
+        manual_available,
+        encargado_user_id,
+        boss_role_id,
+        worker_role_id,
+        JSON.stringify(manual_available ? [] : workers),
+        notes,
+        id
+      ]
+    });
+
+    const newBiz = await fetchBusinessById(id);
+    const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
+
+    await recordAudit({
+      user: req.user,
+      action: 'UPDATE_BUSINESS',
+      entity_type: 'business',
+      entity_id: id,
+      summary: `Editó el negocio "${newBiz.name}" (Dueño: ${newBiz.owner_name || 'Disponible'}, Estado: ${newBiz.status}).`,
+      before: oldBiz,
+      after: newBiz
+    });
+
+    io.emit('businesses:updated');
+    res.json({ business: newBiz, discordSync, message: 'Negocio actualizado.' });
+  } catch (err) {
+    console.error('Error actualizando negocio:', err);
+    res.status(500).json({ error: 'No se pudo actualizar el negocio.' });
+  }
+});
+
+app.post('/api/businesses/:id/renew', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const days = Number(req.body.days || 30);
+    const oldBiz = await fetchBusinessById(id);
+    if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+    if (oldBiz.status === 'Disponible') {
+      return res.status(400).json({ error: 'Un negocio disponible no se puede renovar hasta asignarle dueño.' });
+    }
+
+    const baseDate = oldBiz.days_left !== null && oldBiz.days_left >= 0 ? oldBiz.renewal_date : todayISO();
+    const newRenewal = addDaysISO(baseDate, days);
+
+    await db.execute({
+      sql: 'UPDATE businesses SET renewal_date = ?, manual_available = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      args: [newRenewal, id]
+    });
+
+    const newBiz = await fetchBusinessById(id);
+
+    await recordAudit({
+      user: req.user,
+      action: 'RENEW_BUSINESS',
+      entity_type: 'business',
+      entity_id: id,
+      summary: `Renovó "${newBiz.name}" por +${days} días (nueva fecha: ${newRenewal}).`,
+      before: oldBiz,
+      after: newBiz
+    });
+
+    io.emit('businesses:updated');
+    res.json({ business: newBiz, message: `Renovado hasta ${newRenewal}.` });
+  } catch (err) {
+    console.error('Error renovando negocio:', err);
+    res.status(500).json({ error: 'Error al renovar negocio.' });
+  }
+});
+
+app.post('/api/businesses/:id/liberate', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldBiz = await fetchBusinessById(id);
+    if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+
+    await db.execute({
+      sql: `UPDATE businesses SET
+            owner_name = '', owner_discord_id = '', renewal_date = '',
+            manual_available = 1, workers_json = '[]', updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?`,
+      args: [id]
+    });
+
+    const newBiz = await fetchBusinessById(id);
+    const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
+
+    await recordAudit({
+      user: req.user,
+      action: 'LIBERATE_BUSINESS',
+      entity_type: 'business',
+      entity_id: id,
+      summary: `Liberó el negocio "${newBiz.name}" (anterior dueño: ${oldBiz.owner_name || 'N/A'}).`,
+      before: oldBiz,
+      after: newBiz
+    });
+
+    io.emit('businesses:updated');
+    res.json({ business: newBiz, discordSync, message: `Negocio "${newBiz.name}" liberado y disponible.` });
+  } catch (err) {
+    console.error('Error liberando negocio:', err);
+    res.status(500).json({ error: 'Error al liberar el negocio.' });
+  }
+});
+
+app.put('/api/businesses/:id/roles-staff', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldBiz = await fetchBusinessById(id);
+    if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+
+    const owner_name = (req.body.owner_name !== undefined ? req.body.owner_name : oldBiz.owner_name).trim();
+    const owner_discord_id = (req.body.owner_discord_id !== undefined ? req.body.owner_discord_id : oldBiz.owner_discord_id).trim();
+    const boss_role_id = (req.body.boss_role_id !== undefined ? req.body.boss_role_id : oldBiz.boss_role_id).replace(/\D/g, '');
+    const worker_role_id = (req.body.worker_role_id !== undefined ? req.body.worker_role_id : oldBiz.worker_role_id).replace(/\D/g, '');
+    const workers = parseWorkers(req.body.workers !== undefined ? req.body.workers : oldBiz.workers);
+    const manual_available = !owner_name && !owner_discord_id ? 1 : 0;
+    const renewal_date = manual_available ? '' : oldBiz.renewal_date || addDaysISO(todayISO(), 30);
+
+    await db.execute({
+      sql: `UPDATE businesses SET
+            owner_name = ?, owner_discord_id = ?, manual_available = ?, renewal_date = ?,
+            boss_role_id = ?, worker_role_id = ?, workers_json = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?`,
+      args: [owner_name, owner_discord_id, manual_available, renewal_date, boss_role_id, worker_role_id, JSON.stringify(workers), id]
+    });
+
+    const newBiz = await fetchBusinessById(id);
+    const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
+
+    await recordAudit({
+      user: req.user,
+      action: 'UPDATE_BUSINESS_ROLES',
+      entity_type: 'business',
+      entity_id: id,
+      summary: `Actualizó jefe/trabajadores y roles Discord en "${newBiz.name}" (Jefe ID: ${owner_discord_id || 'Ninguno'}, Trabajadores: ${workers.length}).`,
+      before: oldBiz,
+      after: newBiz
+    });
+
+    io.emit('businesses:updated');
+    res.json({ business: newBiz, discordSync, message: 'Personal y roles actualizados.' });
+  } catch (err) {
+    console.error('Error actualizando personal/roles:', err);
+    res.status(500).json({ error: 'No se pudo actualizar el personal.' });
+  }
+});
+
+app.post('/api/businesses/:id/sync-discord', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const biz = await fetchBusinessById(id);
+    if (!biz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+    if (!isBotConfigured()) {
+      return res.status(400).json({ error: 'Falta configurar DISCORD_BOT_TOKEN y DISCORD_GUILD_ID en Render.' });
+    }
+    const discordSync = await syncBusinessRolesWithDiscord(null, biz);
+    res.json({ discordSync, message: `Sincronización terminada: ${discordSync.applied} rol(es) aplicados.` });
+  } catch (err) {
+    res.status(500).json({ error: 'Error al sincronizar con Discord.' });
+  }
+});
+
+app.delete('/api/businesses/:id', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldBiz = await fetchBusinessById(id);
+    if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+
+    await db.execute({ sql: 'DELETE FROM businesses WHERE id = ?', args: [id] });
+    const discordSync = await syncBusinessRolesWithDiscord(oldBiz, null);
+
+    await recordAudit({
+      user: req.user,
+      action: 'DELETE_BUSINESS',
+      entity_type: 'business',
+      entity_id: id,
+      summary: `Eliminó el negocio "${oldBiz.name}" del censo.`,
+      before: oldBiz
+    });
+
+    io.emit('businesses:updated');
+    res.json({ discordSync, message: 'Negocio eliminado.' });
+  } catch (err) {
+    console.error('Error eliminando negocio:', err);
+    res.status(500).json({ error: 'No se pudo eliminar el negocio.' });
+  }
+});
+
+// ========================
+// INFORMES SEMANALES
+// ========================
+
+app.get('/api/reports', requireAuth, requireApproved, async (req, res) => {
+  try {
+    const result = await db.execute('SELECT * FROM weekly_reports ORDER BY created_at DESC, id DESC');
+    res.json(
+      result.rows.map((r) => ({
+        id: Number(r.id),
+        business_id: Number(r.business_id),
+        business_name: r.business_name,
+        author_user_id: Number(r.author_user_id),
+        author_name: r.author_name,
+        author_discord_id: r.author_discord_id,
+        has_stock: r.has_stock,
+        activity: r.activity,
+        sanction: r.sanction,
+        observations: r.observations || '',
+        created_at: r.created_at
+      }))
+    );
+  } catch (err) {
+    console.error('Error cargando informes:', err);
+    res.status(500).json({ error: 'No se pudieron cargar los informes semanales.' });
+  }
+});
+
+app.post('/api/reports', requireAuth, requireApproved, async (req, res) => {
+  try {
+    if (req.user.role === 'visual') {
+      return res.status(403).json({ error: 'Tu cuenta es solo visual y no puede registrar informes.' });
+    }
+
+    const business_id = Number(req.body.business_id);
+    const has_stock = STOCK_OPTIONS.includes(req.body.has_stock) ? req.body.has_stock : 'Sí';
+    const activity = ACTIVITY_OPTIONS.includes(req.body.activity) ? req.body.activity : 'Sí';
+    const sanction = SANCTION_OPTIONS.includes(req.body.sanction) ? req.body.sanction : 'Ninguna';
+    const observations = (req.body.observations || '').trim();
+
+    const biz = await fetchBusinessById(business_id);
+    if (!biz) return res.status(404).json({ error: 'Negocio no encontrado.' });
+
+    if (req.user.role === 'encargado' && biz.encargado_user_id !== req.user.id) {
+      return res.status(403).json({ error: 'Solo puedes subir informes de los negocios asignados a tu cargo.' });
+    }
+
+    const ins = await db.execute({
+      sql: `INSERT INTO weekly_reports
+            (business_id, business_name, author_user_id, author_name, author_discord_id, has_stock, activity, sanction, observations)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      args: [business_id, biz.name, req.user.id, req.user.name, req.user.discord_id, has_stock, activity, sanction, observations]
+    });
+
+    const newId = Number(ins.lastInsertRowid);
+    const createdReport = {
+      id: newId,
+      business_id,
+      business_name: biz.name,
+      author_user_id: req.user.id,
+      author_name: req.user.name,
+      author_discord_id: req.user.discord_id,
+      has_stock,
+      activity,
+      sanction,
+      observations
+    };
+
+    await recordAudit({
+      user: req.user,
+      action: 'CREATE_REPORT',
+      entity_type: 'report',
+      entity_id: newId,
+      summary: `Registró informe semanal de "${biz.name}" (Stock: ${has_stock}, Actividad: ${activity}, Sanción: ${sanction}).`,
+      after: createdReport
+    });
+
+    io.emit('reports:updated');
+    res.status(201).json({ id: newId, message: 'Informe semanal registrado.' });
+  } catch (err) {
+    console.error('Error guardando informe:', err);
+    res.status(500).json({ error: 'Error al registrar el informe.' });
+  }
+});
+
+app.delete('/api/reports/:id', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const oldRes = await db.execute({ sql: 'SELECT * FROM weekly_reports WHERE id = ?', args: [id] });
+    if (oldRes.rows.length === 0) return res.status(404).json({ error: 'Informe no encontrado.' });
+    const oldRow = oldRes.rows[0];
+
+    await db.execute({ sql: 'DELETE FROM weekly_reports WHERE id = ?', args: [id] });
+
+    await recordAudit({
+      user: req.user,
+      action: 'DELETE_REPORT',
+      entity_type: 'report',
+      entity_id: id,
+      summary: `Eliminó informe semanal #${id} del local "${oldRow.business_name}".`,
+      before: oldRow
+    });
+
+    io.emit('reports:updated');
+    res.json({ message: 'Informe eliminado.' });
+  } catch (err) {
+    console.error('Error eliminando informe:', err);
+    res.status(500).json({ error: 'No se pudo eliminar el informe.' });
+  }
+});
+
+// ========================
+// ACCESOS (OWNER Y ENCARGADO PRINCIPAL)
+// ========================
+
+app.get('/api/users', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const result = await db.execute(`
+      SELECT id, name, discord_id, avatar_url, role, created_at
+      FROM users
+      ORDER BY CASE role
+        WHEN 'owner' THEN 1
+        WHEN 'pendiente' THEN 2
+        WHEN 'principal' THEN 3
+        WHEN 'encargado' THEN 4
+        WHEN 'visual' THEN 5
+        ELSE 6
+      END, created_at DESC
+    `);
+    res.json(result.rows.map(formatUser));
+  } catch (err) {
+    console.error('Error listando usuarios:', err);
+    res.status(500).json({ error: 'Error al cargar usuarios.' });
+  }
+});
+
+app.patch('/api/users/:id/role', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    const newRole = req.body.role;
+
+    if (!['principal', 'encargado', 'visual', 'pendiente', 'rechazado'].includes(newRole)) {
+      return res.status(400).json({ error: 'Rol no válido.' });
+    }
+    if (targetId === req.user.id) {
+      return res.status(400).json({ error: 'No puedes cambiar tu propio rol.' });
+    }
+
+    const oldRes = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [targetId] });
+    if (oldRes.rows.length === 0) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    const target = formatUser(oldRes.rows[0]);
+
+    if (target.role === 'owner') {
+      return res.status(403).json({ error: 'No se puede modificar al Propietario Principal.' });
+    }
+    if (req.user.role !== 'owner' && (target.role === 'principal' || newRole === 'principal')) {
+      return res.status(403).json({ error: 'Solo el Propietario puede asignar o modificar Encargados Principales.' });
+    }
+
+    await db.execute({ sql: "UPDATE users SET role = ? WHERE id = ? AND role != 'owner'", args: [newRole, targetId] });
+
+    await recordAudit({
+      user: req.user,
+      action: 'UPDATE_USER_ROLE',
+      entity_type: 'user',
+      entity_id: targetId,
+      summary: `Cambió permiso de "${target.name}" (${target.discord_id}): ${target.role} → ${newRole}.`,
+      before: { id: targetId, name: target.name, role: target.role },
+      after: { id: targetId, name: target.name, role: newRole }
+    });
+
+    io.emit('users:updated');
+    io.emit('user:roleChanged', { userId: targetId, role: newRole });
+    res.json({ message: 'Permiso actualizado.' });
+  } catch (err) {
+    console.error('Error actualizando rol:', err);
+    res.status(500).json({ error: 'No se pudo actualizar el permiso.' });
+  }
+});
+
+app.delete('/api/users/:id', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === req.user.id) return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta.' });
+
+    const oldRes = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [targetId] });
+    if (oldRes.rows.length === 0) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    const target = formatUser(oldRes.rows[0]);
+
+    if (target.role === 'owner') return res.status(403).json({ error: 'No puedes eliminar al Propietario.' });
+    if (req.user.role !== 'owner' && target.role === 'principal') {
+      return res.status(403).json({ error: 'Solo el Propietario puede eliminar a un Encargado Principal.' });
+    }
+
+    await db.execute({ sql: 'UPDATE businesses SET encargado_user_id = NULL WHERE encargado_user_id = ?', args: [targetId] });
+    await db.execute({ sql: "DELETE FROM users WHERE id = ? AND role != 'owner'", args: [targetId] });
+
+    await recordAudit({
+      user: req.user,
+      action: 'DELETE_USER',
+      entity_type: 'user',
+      entity_id: targetId,
+      summary: `Eliminó la cuenta de "${target.name}" (${target.discord_id}).`
+    });
+
+    io.emit('users:updated');
+    io.emit('businesses:updated');
+    io.emit('user:roleChanged', { userId: targetId, role: 'deleted' });
+    res.json({ message: 'Cuenta eliminada.' });
+  } catch (err) {
+    console.error('Error eliminando usuario:', err);
+    res.status(500).json({ error: 'Error al eliminar la cuenta.' });
+  }
+});
+
+// ========================
+// AUDITORÍA Y REVERSIÓN DE CAMBIOS
+// ========================
+
+app.get('/api/audit', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const result = await db.execute('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 150');
+    res.json(
+      result.rows.map((row) => ({
+        id: Number(row.id),
+        actor_name: row.actor_name,
+        actor_discord_id: row.actor_discord_id,
+        action: row.action,
+        entity_type: row.entity_type,
+        entity_id: row.entity_id ? Number(row.entity_id) : null,
+        summary: row.summary,
+        before: row.before_json ? JSON.parse(row.before_json) : null,
+        after: row.after_json ? JSON.parse(row.after_json) : null,
+        reverted: Boolean(Number(row.reverted || 0)),
+        reverted_by: row.reverted_by || '',
+        created_at: row.created_at
+      }))
+    );
+  } catch (err) {
+    console.error('Error cargando auditoría:', err);
+    res.status(500).json({ error: 'No se pudo cargar la auditoría.' });
+  }
+});
+
+app.post('/api/audit/:id/revert', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    const auditId = Number(req.params.id);
+    const logRes = await db.execute({ sql: 'SELECT * FROM audit_logs WHERE id = ?', args: [auditId] });
+    if (logRes.rows.length === 0) return res.status(404).json({ error: 'Registro de auditoría no encontrado.' });
+
+    const log = logRes.rows[0];
+    if (Number(log.reverted) === 1) {
+      return res.status(400).json({ error: 'Este cambio ya fue revertido anteriormente.' });
+    }
+    if (log.action === 'REVERT' || log.action === 'DELETE_USER') {
+      return res.status(400).json({ error: 'Esta acción no es reversible.' });
+    }
+
+    const before = log.before_json ? JSON.parse(log.before_json) : null;
+    const after = log.after_json ? JSON.parse(log.after_json) : null;
+
+    if (log.entity_type === 'business') {
+      if (log.action === 'CREATE_BUSINESS' && after) {
+        const currentBiz = await fetchBusinessById(after.id);
+        await db.execute({ sql: 'DELETE FROM businesses WHERE id = ?', args: [after.id] });
+        if (currentBiz) await syncBusinessRolesWithDiscord(currentBiz, null);
+      } else if (before) {
+        const currentBiz = await fetchBusinessById(before.id);
+        const workersStr = JSON.stringify(parseWorkers(before.workers || before.workers_json));
+        if (currentBiz) {
+          await db.execute({
+            sql: `UPDATE businesses SET
+                  name = ?, price = ?, owner_name = ?, owner_discord_id = ?, renewal_date = ?,
+                  manual_available = ?, encargado_user_id = ?, boss_role_id = ?, worker_role_id = ?,
+                  workers_json = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+                  WHERE id = ?`,
+            args: [
+              before.name,
+              Number(before.price || 0),
+              before.owner_name || '',
+              before.owner_discord_id || '',
+              before.renewal_date || '',
+              Number(before.manual_available || 0),
+              before.encargado_user_id || null,
+              before.boss_role_id || '',
+              before.worker_role_id || '',
+              workersStr,
+              before.notes || '',
+              before.id
+            ]
+          });
+        } else {
+          await db.execute({
+            sql: `INSERT INTO businesses
+                  (id, name, price, owner_name, owner_discord_id, renewal_date, manual_available, encargado_user_id, boss_role_id, worker_role_id, workers_json, notes)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            args: [
+              before.id,
+              before.name,
+              Number(before.price || 0),
+              before.owner_name || '',
+              before.owner_discord_id || '',
+              before.renewal_date || '',
+              Number(before.manual_available || 0),
+              before.encargado_user_id || null,
+              before.boss_role_id || '',
+              before.worker_role_id || '',
+              workersStr,
+              before.notes || ''
+            ]
+          });
+        }
+        const restored = await fetchBusinessById(before.id);
+        await syncBusinessRolesWithDiscord(currentBiz, restored);
+      }
+      io.emit('businesses:updated');
+    } else if (log.entity_type === 'report') {
+      if (log.action === 'CREATE_REPORT' && after) {
+        await db.execute({ sql: 'DELETE FROM weekly_reports WHERE id = ?', args: [after.id] });
+      } else if (log.action === 'DELETE_REPORT' && before) {
+        await db.execute({
+          sql: `INSERT INTO weekly_reports
+                (id, business_id, business_name, author_user_id, author_name, author_discord_id, has_stock, activity, sanction, observations, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            before.id,
+            before.business_id,
+            before.business_name,
+            before.author_user_id,
+            before.author_name,
+            before.author_discord_id,
+            before.has_stock,
+            before.activity,
+            before.sanction,
+            before.observations || '',
+            before.created_at || new Date().toISOString()
+          ]
+        });
+      }
+      io.emit('reports:updated');
+    } else if (log.entity_type === 'role_catalog') {
+      if (log.action === 'CREATE_ROLE_CATALOG' && after) {
+        await db.execute({ sql: 'DELETE FROM discord_roles WHERE id = ?', args: [after.id] });
+      } else if (log.action === 'DELETE_ROLE_CATALOG' && before) {
+        await db.execute({
+          sql: 'INSERT INTO discord_roles (id, label, role_id, category) VALUES (?, ?, ?, ?)',
+          args: [before.id, before.label, before.role_id, before.category]
+        });
+      }
+      io.emit('roles:updated');
+    } else if (log.entity_type === 'user' && log.action === 'UPDATE_USER_ROLE' && before) {
+      if (req.user.role !== 'owner' && before.role === 'principal') {
+        return res.status(403).json({ error: 'Solo el Propietario puede revertir roles de Encargado Principal.' });
+      }
+      await db.execute({
+        sql: "UPDATE users SET role = ? WHERE id = ? AND role != 'owner'",
+        args: [before.role, before.id]
+      });
+      io.emit('users:updated');
+      io.emit('user:roleChanged', { userId: before.id, role: before.role });
+    } else {
+      return res.status(400).json({ error: 'No se encontró estado previo para revertir.' });
+    }
+
+    await db.execute({
+      sql: 'UPDATE audit_logs SET reverted = 1, reverted_by = ? WHERE id = ?',
+      args: [req.user.name, auditId]
+    });
+
+    await recordAudit({
+      user: req.user,
+      action: 'REVERT',
+      entity_type: log.entity_type,
+      entity_id: log.entity_id,
+      summary: `Revirtió el movimiento #${auditId}: "${log.summary}"`
+    });
+
+    res.json({ message: `Movimiento #${auditId} revertido correctamente.` });
+  } catch (err) {
+    console.error('Error al revertir:', err);
+    res.status(500).json({ error: 'No se pudo revertir el cambio.' });
+  }
+});
+
+// ========================
+// ARRANQUE
+// ========================
+
+initDB()
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(`🚀 Panel de Negocios corriendo en el puerto ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('❌ Error al iniciar la base de datos:', err);
+    process.exit(1);
+  });
