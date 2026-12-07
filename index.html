@@ -1315,13 +1315,13 @@
 
           <div class="form-group">
             <label for="biz-owner-name">DUEÑO DEL NEGOCIO (IC / OOC)</label>
-            <input type="text" id="biz-owner-name" placeholder="Ej. Franklin Clinton" />
+            <input type="text" id="biz-owner-name" placeholder="Ej. Franklin Clinton (déjalo vacío si está disponible)" />
           </div>
 
           <div class="form-group">
             <label for="biz-owner-discord">💬 DISCORD (OOC)</label>
             <input type="text" id="biz-owner-discord" placeholder="Ej. ID numérico de Discord (ej. 849201938475629182)" />
-            <span class="form-hint">Usa la ID numérica de Discord para activar su portal propio y asignar roles con el bot.</span>
+            <span class="form-hint">Usa el ID numérico de Discord si deseas activar el portal del dueño y asignar su rol con el bot.</span>
           </div>
 
           <div class="form-grid">
@@ -1350,10 +1350,10 @@
             <div class="toggle-row">
               <div>
                 <div style="font-size:0.86rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">ACTIVAR PORTAL DEL PROPIETARIO</div>
-                <div class="form-hint">El jefe podrá entrar a su propio panel con su cuenta de Discord.</div>
+                <div class="form-hint">El jefe será automáticamente el Discord (<span id="biz-portal-discord-preview" style="font-family:Consolas,monospace; color:#fff;">sin discord</span>) del campo OOC.</div>
               </div>
               <label class="switch">
-                <input type="checkbox" id="biz-portal-active" checked />
+                <input type="checkbox" id="biz-portal-active" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -1380,13 +1380,13 @@
                 <label for="biz-discord-role">🛡️ DISCORD ROL ID <span class="muted" style="text-transform:none;">(opcional · único)</span></label>
                 <select id="biz-role-catalog-pick" style="margin-bottom:8px;"><option value="">— Elegir rol guardado del catálogo —</option></select>
                 <input type="text" id="biz-discord-role" placeholder="Ej. 1484372166588895252" />
-                <span class="form-hint">ID numérico del rol del negocio. Se conserva al liberar y desbloquea la categoría.</span>
+                <span class="form-hint">ID numérico del rol de Discord. Dos negocios no pueden tener el mismo. Desbloquea la categoría y se conserva al liberar.</span>
               </div>
 
               <div class="form-group">
                 <label for="biz-category-id">💬 ID DE CATEGORÍA DE DISCORD</label>
                 <input type="text" id="biz-category-id" placeholder="Ej. 1490144245036875877" />
-                <span class="form-hint">ID de la categoría del negocio. Al asignar rol se desbloquea; al liberar, el bot limpia/recrea sus canales y avisa en avisos-renovacion.</span>
+                <span class="form-hint">ID de la categoría del negocio. Se desbloquea automáticamente con el rol; al liberar, el bot borra y recrea sus canales.</span>
               </div>
 
               <div class="form-group">
@@ -1400,15 +1400,18 @@
                   <input type="text" id="biz-subboss-input" placeholder="Ej. 280819370861658114" />
                   <button class="btn" type="button" id="btn-add-subboss">Añadir</button>
                 </div>
-                <span class="form-hint">Cada sub-jefe recibe el rol del negocio y entra al panel del negocio. Se quitan al liberar.</span>
+                <span class="form-hint">Cada sub-jefe recibe el rol del negocio y entra al panel del negocio. Se quitan al liberar o al eliminarlos.</span>
                 <div id="biz-subboss-list" style="display:flex; flex-direction:column; gap:7px; margin-top:10px;"></div>
               </div>
             </div>
           </div>
 
-          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
-            <button class="btn" type="button" onclick="closeModal('biz-modal')">Cancelar</button>
-            <button class="btn btn-white" type="submit" id="btn-submit-biz">Añadir Negocio</button>
+          <div style="display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+            <button class="btn btn-red hidden" type="button" id="btn-modal-delete-biz">🗑️ Eliminar Negocio</button>
+            <div style="display:flex; gap:10px; margin-left:auto;">
+              <button class="btn" type="button" onclick="closeModal('biz-modal')">Cancelar</button>
+              <button class="btn btn-white" type="submit" id="btn-submit-biz">Añadir Negocio</button>
+            </div>
           </div>
         </form>
       </div>
@@ -1421,7 +1424,7 @@
       <div class="modal-head">
         <div>
           <h3 id="rs-modal-title">👥 Equipo y Roles Bot</h3>
-          <span class="muted">Administra el equipo, sub-jefes, rol y categoría del negocio</span>
+          <span class="muted">Administra el equipo, rol y categoría del negocio</span>
         </div>
         <button class="btn btn-sm" type="button" onclick="closeModal('roles-staff-modal')">✕</button>
       </div>
@@ -1611,6 +1614,14 @@
       if (status === 'Vence pronto') return '<span class="pill pill-yellow">VENCE PRONTO</span>';
       if (status === 'Expirado') return '<span class="pill pill-red">EXPIRADO</span>';
       return '<span class="pill pill-blue">DISPONIBLE</span>';
+    }
+
+    function applyStatusBadge(el, status) {
+      if (!el) return;
+      if (status === 'Activo') { el.className = 'pill pill-green'; el.textContent = 'ACTIVO'; }
+      else if (status === 'Vence pronto') { el.className = 'pill pill-yellow'; el.textContent = 'VENCE PRONTO'; }
+      else if (status === 'Expirado') { el.className = 'pill pill-red'; el.textContent = 'EXPIRADO'; }
+      else { el.className = 'pill pill-blue'; el.textContent = 'DISPONIBLE'; }
     }
 
     window.copyText = (txt) => {
@@ -1839,7 +1850,7 @@
     });
 
     async function loadAdminAll() {
-      await Promise.all([
+      await Promise.allSettled([
         loadBusinesses(),
         loadRolesCatalog(),
         loadReports(),
@@ -1875,7 +1886,6 @@
       document.getElementById('col-count-exp').textContent = exp.length;
 
       const prin = isPrincipal();
-      const canOpenPanel = (b) => b.status !== 'Disponible' && (prin || b.owner_discord_id === currentUser.discord_id || b.sub_bosses.includes(currentUser.discord_id));
 
       document.getElementById('col-list-disp').innerHTML = disp.length
         ? disp.map((b) => `
@@ -1889,7 +1899,11 @@
                 ${b.business_type && b.business_type !== 'Sin categoría' ? `<span>🏷️ ${escapeHtml(b.business_type)}</span>` : ''}
               </div>
               <div class="mini-biz-actions">
-                ${prin ? `<button class="btn btn-sm" onclick="openBusinessModal(${b.id})">✏️ EDITAR</button>` : '<span class="muted">Disponible</span>'}
+                ${prin ? `
+                  <button class="btn btn-sm" onclick="openBusinessModal(${b.id})">✏️ EDITAR</button>
+                  <button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>
+                  <button class="btn btn-red btn-sm" onclick="deleteBusiness(${b.id})">🗑️</button>
+                ` : '<span class="muted">Disponible</span>'}
               </div>
             </div>`).join('')
         : '<div class="muted text-center" style="padding:26px;">No hay negocios disponibles.</div>';
@@ -1910,8 +1924,8 @@
                 ${prin ? `
                   <button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 RENOVAR</button>
                   <button class="btn btn-sm" onclick="liberateBusiness(${b.id})">🔓 LIBERAR</button>
-                ` : ''}
-                ${canOpenPanel(b) ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>` : ''}
+                  <button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>
+                ` : '<span class="muted">Solo lectura</span>'}
               </div>
             </div>`).join('')
         : '<div class="muted text-center" style="padding:26px;">Sin vencimientos próximos.</div>';
@@ -1932,8 +1946,8 @@
                 ${prin ? `
                   <button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 RENOVAR</button>
                   <button class="btn btn-red btn-sm" onclick="liberateBusiness(${b.id})">🔓 LIBERAR</button>
-                ` : ''}
-                ${canOpenPanel(b) ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>` : ''}
+                  <button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 PANEL</button>
+                ` : '<span class="muted">Solo lectura</span>'}
               </div>
             </div>`).join('')
         : '<div class="muted text-center" style="padding:26px;">Sin negocios expirados.</div>';
@@ -1960,14 +1974,14 @@
       tbody.innerHTML = filtered.map((b) => {
         const actions = prin
           ? `<div class="action-group">
-               ${b.status !== 'Disponible' ? `<button class="btn btn-purple btn-sm" title="Abrir panel de este negocio" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>` : ''}
+               <button class="btn btn-purple btn-sm" title="Abrir panel del negocio" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>
                ${b.status !== 'Disponible' ? `<button class="btn btn-green btn-sm" title="Renovar +30d" onclick="renewBusiness(${b.id}, 30)">🔄</button>` : ''}
                ${b.status !== 'Disponible' ? `<button class="btn btn-yellow btn-sm" title="Liberar" onclick="liberateBusiness(${b.id})">🔓</button>` : ''}
                <button class="btn btn-blue btn-sm" title="Equipo y Bot" onclick="openRolesStaffModal(${b.id})">👥</button>
                <button class="btn btn-sm" title="Editar" onclick="openBusinessModal(${b.id})">✏️</button>
                <button class="btn btn-red btn-sm" title="Eliminar" onclick="deleteBusiness(${b.id})">🗑️</button>
              </div>`
-          : b.status !== 'Disponible' && (b.owner_discord_id === currentUser.discord_id || b.sub_bosses.includes(currentUser.discord_id))
+          : b.status !== 'Disponible' && (b.owner_discord_id === currentUser.discord_id || (b.sub_bosses || []).includes(currentUser.discord_id))
             ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 Abrir Panel</button>`
             : currentUser.role === 'encargado'
               ? `<button class="btn btn-white btn-sm" onclick="goReportFor(${b.id})">📝 Informe</button>`
@@ -1992,7 +2006,7 @@
             </td>
             <td>
               <div style="font-size:0.76rem; line-height:1.45;">
-                <div>Sub-jefes: <strong>${b.sub_bosses.length}</strong> · Equipo: <strong>${b.workers.length}</strong></div>
+                <div>Sub-jefes: <strong>${(b.sub_bosses || []).length}</strong> · Equipo: <strong>${(b.workers || []).length}</strong></div>
                 <div class="muted">Rol: ${escapeHtml(b.discord_role_id || '—')}</div>
                 <div class="muted">Cat: ${escapeHtml(b.category_id || '—')}</div>
               </div>
@@ -2042,10 +2056,12 @@
 
     window.deleteBusiness = async (id) => {
       const biz = businesses.find((b) => b.id === id);
-      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" junto con su panel, ventas y eventos?`)) return;
+      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" definitivamente junto con su panel, ventas y eventos?`)) return;
       try {
         const res = await api(`/api/businesses/${id}`, { method: 'DELETE' });
+        closeModal('biz-modal');
         showBotFeedback(res.message, res.discordSync);
+        await loadBusinesses();
       } catch (err) { showToast(err.message); }
     };
 
@@ -2079,11 +2095,21 @@
     function syncPortalSwitchWarning() {
       const active = document.getElementById('biz-portal-active').checked;
       const dId = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
+      document.getElementById('biz-portal-discord-preview').textContent = dId || 'sin discord';
       document.getElementById('biz-portal-warn').classList.toggle('hidden', !(active && !dId));
     }
 
     document.getElementById('biz-portal-active').addEventListener('change', syncPortalSwitchWarning);
-    document.getElementById('biz-owner-discord').addEventListener('input', syncPortalSwitchWarning);
+    document.getElementById('biz-owner-discord').addEventListener('input', () => {
+      const dId = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
+      const portalSwitch = document.getElementById('biz-portal-active');
+      if (dId.length >= 15 && !portalSwitch.checked) {
+        portalSwitch.checked = true;
+      } else if (!dId && portalSwitch.checked) {
+        portalSwitch.checked = false;
+      }
+      syncPortalSwitchWarning();
+    });
 
     function renderFormSubBosses() {
       const box = document.getElementById('biz-subboss-list');
@@ -2112,6 +2138,11 @@
       renderFormSubBosses();
     });
 
+    document.getElementById('btn-modal-delete-biz').addEventListener('click', () => {
+      const id = Number(document.getElementById('biz-id').value);
+      if (id) deleteBusiness(id);
+    });
+
     window.openBusinessModal = (id = null) => {
       document.getElementById('biz-form').reset();
       document.getElementById('biz-id').value = id || '';
@@ -2120,11 +2151,15 @@
       refreshRoleDropdowns();
       formSubBosses = [];
 
+      const delBtn = document.getElementById('btn-modal-delete-biz');
+
       if (id) {
         const b = businesses.find((x) => x.id === id);
         if (!b) return;
         document.getElementById('biz-modal-title').textContent = `✏️ EDITAR NEGOCIO · ${b.name}`;
         document.getElementById('btn-submit-biz').textContent = 'Guardar Cambios';
+        delBtn.classList.remove('hidden');
+
         document.getElementById('biz-name').value = b.name;
         document.getElementById('biz-owner-name').value = b.owner_name || '';
         document.getElementById('biz-owner-discord').value = b.owner_discord_id || '';
@@ -2132,8 +2167,7 @@
         document.getElementById('biz-price').value = b.price;
         document.getElementById('biz-capital').value = b.capital || 0;
         document.getElementById('biz-notes').value = b.notes || '';
-        document.getElementById('biz-available').value = b.status === 'Disponible' ? '1' : '0';
-        document.getElementById('biz-portal-active').checked = b.status !== 'Disponible' && Number(b.portal_active) === 1;
+        document.getElementById('biz-portal-active').checked = Boolean(b.owner_discord_id) && Number(b.portal_active) === 1;
         document.getElementById('biz-type').value = b.business_type || 'Sin categoría';
         document.getElementById('biz-discord-role').value = b.discord_role_id || '';
         document.getElementById('biz-category-id').value = b.category_id || '';
@@ -2142,8 +2176,10 @@
       } else {
         document.getElementById('biz-modal-title').textContent = '🛡️ NUEVO NEGOCIO FIVEM';
         document.getElementById('btn-submit-biz').textContent = 'Añadir Negocio';
+        delBtn.classList.add('hidden');
         document.getElementById('biz-renewal').value = new Date().toISOString().slice(0, 10);
-        document.getElementById('biz-portal-active').checked = true;
+        document.getElementById('biz-capital').value = 0;
+        document.getElementById('biz-portal-active').checked = false;
         document.getElementById('biz-type').value = 'Sin categoría';
       }
 
@@ -2160,16 +2196,21 @@
         formSubBosses.push(pendingSub);
       }
 
+      const ownerDiscord = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
+      const portalActive = document.getElementById('biz-portal-active').checked;
+      if (portalActive && !ownerDiscord) {
+        return showToast('Para activar el portal del propietario, ingresa un ID numérico en Discord (OOC).');
+      }
+
       const payload = {
         name: document.getElementById('biz-name').value.trim(),
         owner_name: document.getElementById('biz-owner-name').value.trim(),
-        owner_discord_id: document.getElementById('biz-owner-discord').value.trim(),
+        owner_discord_id: ownerDiscord,
         renewal_date: document.getElementById('biz-renewal').value,
         price: Number(document.getElementById('biz-price').value || 0),
         capital: Number(document.getElementById('biz-capital').value || 0),
         notes: document.getElementById('biz-notes').value.trim(),
-        manual_available: document.getElementById('biz-available').value === '1',
-        portal_active: document.getElementById('biz-portal-active').checked,
+        portal_active: portalActive,
         business_type: document.getElementById('biz-type').value,
         discord_role_id: document.getElementById('biz-discord-role').value.trim(),
         category_id: document.getElementById('biz-category-id').value.trim(),
@@ -2183,6 +2224,7 @@
           : await api('/api/businesses', { method: 'POST', body: JSON.stringify(payload) });
         closeModal('biz-modal');
         showBotFeedback(res.message, res.discordSync);
+        await loadBusinesses();
       } catch (err) { showToast(err.message); }
     });
 
@@ -2647,20 +2689,22 @@
     async function loadBusinessPanelAll() {
       if (!activeBizId) return;
       try {
-        const [ov, items, sales, events, team] = await Promise.all([
-          api(`/api/panel/${activeBizId}/overview`),
+        const ov = await api(`/api/panel/${activeBizId}/overview`);
+        bpOverview = ov;
+        renderBusinessOverview();
+
+        const results = await Promise.allSettled([
           api(`/api/panel/${activeBizId}/items`),
           api(`/api/panel/${activeBizId}/sales`),
           api(`/api/panel/${activeBizId}/events`),
           api(`/api/panel/${activeBizId}/team`)
         ]);
-        bpOverview = ov;
-        bpItems = items;
-        bpSales = sales;
-        bpEvents = events;
-        bpTeam = team;
 
-        renderBusinessOverview();
+        bpItems = results[0].status === 'fulfilled' ? results[0].value : [];
+        bpSales = results[1].status === 'fulfilled' ? results[1].value : [];
+        bpEvents = results[2].status === 'fulfilled' ? results[2].value : [];
+        bpTeam = results[3].status === 'fulfilled' ? results[3].value : { owner: {}, sub_bosses: [], members: [] };
+
         renderCalculatorItems();
         renderCart();
         renderBusinessSales();
@@ -2681,9 +2725,8 @@
       document.getElementById('bp-sb-bizname').textContent = b.name;
       document.getElementById('bp-sb-role').textContent = bpOverview.access.panelRole;
 
-      const sHtml = statusPill(b.status);
-      document.getElementById('bp-sb-status').outerHTML = sHtml.replace('class="pill', 'id="bp-sb-status" class="pill');
-      document.getElementById('bp-ov-status').outerHTML = sHtml.replace('class="pill', 'id="bp-ov-status" class="pill');
+      applyStatusBadge(document.getElementById('bp-sb-status'), b.status);
+      applyStatusBadge(document.getElementById('bp-ov-status'), b.status);
 
       document.getElementById('bp-ov-name').textContent = b.name;
       document.getElementById('bp-ov-owner').textContent = b.owner_name || 'Sin jefe asignado';
@@ -2694,7 +2737,7 @@
       document.getElementById('bp-ov-xp').textContent = fmtXP(b.price);
 
       document.getElementById('bp-renew-sub').textContent = `Cuota mensual del negocio: ${fmtXP(b.price)}.`;
-      document.getElementById('bp-renew-action').innerHTML = isPrincipal()
+      document.getElementById('bp-renew-action').innerHTML = isPrincipal() && b.status !== 'Disponible'
         ? `<button class="btn btn-green" type="button" onclick="renewBusiness(${b.id}, 30)">🔄 Renovar +30 días</button>`
         : `<span class="pill pill-gray">Cuota: ${fmtXP(b.price)}</span>`;
 
