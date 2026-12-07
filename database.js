@@ -6,14 +6,13 @@ const db = createClient({
 });
 
 async function initDB() {
-  // Usuarios del panel (Discord OAuth2 o acceso manual)
+  // Usuarios del panel (exclusivo Discord OAuth2)
   await db.execute(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       discord_id TEXT UNIQUE NOT NULL,
       avatar_url TEXT DEFAULT '',
-      password_hash TEXT DEFAULT '',
       role TEXT NOT NULL DEFAULT 'pendiente',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )

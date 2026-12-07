@@ -2,8 +2,6 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
-const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Server } = require('socket.io');
 const { db, initDB } = require('./database');
@@ -298,7 +296,7 @@ function requirePrincipal(req, res, next) {
 }
 
 // ========================
-// CONFIG & DISCORD OAUTH2
+// CONFIG & LOGIN EXCLUSIVO CON DISCORD OAUTH2
 // ========================
 
 app.get('/api/config', (req, res) => {
@@ -352,7 +350,7 @@ app.get('/auth/discord/callback', async (req, res) => {
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
       console.error('Error OAuth2 token:', tokenData);
-      return res.redirect('/?auth_error=' + encodeURIComponent('Error al validar sesión con Discord. Revisa tu Redirect URI.'));
+      return res.redirect('/?auth_error=' + encodeURIComponent('Error al validar sesión con Discord. Verifica tu Redirect URI y Client Secret.'));
     }
 
     const meRes = await fetch('https://discord.com/api/users/@me', {
@@ -369,6 +367,7 @@ app.get('/auth/discord/callback', async (req, res) => {
       ? `https://cdn.discordapp.com/avatars/${discordId}/${dUser.avatar}.png?size=128`
       : '';
 
+    const ownerEnv = (process.env.OWNER_DISCORD_ID || '').trim();
     const existing = await db.execute({
       sql: 'SELECT * FROM users WHERE discord_id = ?',
       args: [discordId]
@@ -377,21 +376,22 @@ app.get('/auth/discord/callback', async (req, res) => {
     let userId;
     if (existing.rows.length > 0) {
       userId = Number(existing.rows[0].id);
+      const isEnvOwner = ownerEnv !== '' && ownerEnv === discordId;
       await db.execute({
-        sql: 'UPDATE users SET name = ?, avatar_url = ? WHERE id = ?',
+        sql: isEnvOwner
+          ? "UPDATE users SET name = ?, avatar_url = ?, role = 'owner' WHERE id = ?"
+          : 'UPDATE users SET name = ?, avatar_url = ? WHERE id = ?',
         args: [displayName, avatarUrl, userId]
       });
     } else {
       const countRes = await db.execute('SELECT COUNT(*) as total FROM users');
       const totalUsers = Number(countRes.rows[0].total);
-      const ownerEnv = (process.env.OWNER_DISCORD_ID || '').trim();
       const isOwner = totalUsers === 0 || (ownerEnv !== '' && ownerEnv === discordId);
       const role = isOwner ? 'owner' : 'pendiente';
-      const dummyHash = await bcrypt.hash(crypto.randomBytes(16).toString('hex'), 8);
 
       const ins = await db.execute({
-        sql: 'INSERT INTO users (name, discord_id, avatar_url, password_hash, role) VALUES (?, ?, ?, ?, ?)',
-        args: [displayName, discordId, avatarUrl, dummyHash, role]
+        sql: 'INSERT INTO users (name, discord_id, avatar_url, role) VALUES (?, ?, ?, ?)',
+        args: [displayName, discordId, avatarUrl, role]
       });
       userId = Number(ins.lastInsertRowid);
       io.emit('users:updated');
@@ -402,69 +402,6 @@ app.get('/auth/discord/callback', async (req, res) => {
   } catch (err) {
     console.error('Error en callback de Discord:', err);
     res.redirect('/?auth_error=' + encodeURIComponent('Error interno conectando con Discord.'));
-  }
-});
-
-// Respaldo: registro/login manual con ID de Discord + Contraseña
-app.post('/api/auth/register', async (req, res) => {
-  try {
-    const name = (req.body.name || '').trim();
-    const discord_id = (req.body.discord_id || '').trim();
-    const password = req.body.password || '';
-
-    if (!name || !discord_id || password.length < 6) {
-      return res.status(400).json({ error: 'Completa nombre, ID de Discord y contraseña (mínimo 6 caracteres).' });
-    }
-
-    const existing = await db.execute({ sql: 'SELECT id FROM users WHERE discord_id = ?', args: [discord_id] });
-    if (existing.rows.length > 0) {
-      return res.status(409).json({ error: 'Ese ID de Discord ya está registrado.' });
-    }
-
-    const countRes = await db.execute('SELECT COUNT(*) as total FROM users');
-    const totalUsers = Number(countRes.rows[0].total);
-    const ownerEnv = (process.env.OWNER_DISCORD_ID || '').trim();
-    const isOwner = totalUsers === 0 || (ownerEnv !== '' && ownerEnv === discord_id);
-    const role = isOwner ? 'owner' : 'pendiente';
-    const password_hash = await bcrypt.hash(password, 10);
-
-    const ins = await db.execute({
-      sql: 'INSERT INTO users (name, discord_id, password_hash, role) VALUES (?, ?, ?, ?)',
-      args: [name, discord_id, password_hash, role]
-    });
-
-    const userId = Number(ins.lastInsertRowid);
-    const token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '7d' });
-    io.emit('users:updated');
-    res.status(201).json({ token, user: { id: userId, name, discord_id, avatar_url: '', role } });
-  } catch (err) {
-    console.error('Error en register:', err);
-    res.status(500).json({ error: 'Error interno al crear la cuenta.' });
-  }
-});
-
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const discord_id = (req.body.discord_id || '').trim();
-    const password = req.body.password || '';
-
-    const result = await db.execute({ sql: 'SELECT * FROM users WHERE discord_id = ?', args: [discord_id] });
-    if (result.rows.length === 0) {
-      return res.status(401).json({ error: 'Credenciales incorrectas.' });
-    }
-
-    const row = result.rows[0];
-    const valid = row.password_hash ? await bcrypt.compare(password, row.password_hash) : false;
-    if (!valid) {
-      return res.status(401).json({ error: 'Credenciales incorrectas (o usa Iniciar sesión con Discord).' });
-    }
-
-    const user = formatUser(row);
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user });
-  } catch (err) {
-    console.error('Error en login:', err);
-    res.status(500).json({ error: 'Error interno al iniciar sesión.' });
   }
 });
 
