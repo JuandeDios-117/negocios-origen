@@ -101,9 +101,10 @@
     .btn-purple:hover { background: rgba(232, 121, 249, 0.24); }
 
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-group label { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #d4d4d8; }
+    .form-group label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #a1a1aa; display: flex; align-items: center; gap: 6px; }
     .form-hint { font-size: 0.73rem; color: var(--muted); line-height: 1.4; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
     input, select, textarea {
       background: var(--input);
@@ -126,19 +127,8 @@
       padding: 14px 16px;
       margin: 14px 0;
     }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; cursor: pointer; inset: 0;
@@ -152,11 +142,19 @@
     .switch input:checked + .slider { background-color: #fff; border-color: #fff; }
     .switch input:checked + .slider:before { transform: translateX(20px); background-color: #09090b; }
 
-    .adv-box {
-      border-top: 1px solid var(--border);
-      margin-top: 16px;
-      padding-top: 16px;
+    .role-auto-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0 14px;
     }
+    .role-auto-title {
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #34d399; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+    }
+
+    .adv-box { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; }
     .adv-head {
       display: flex; justify-content: space-between; align-items: center;
       cursor: pointer; margin-bottom: 14px;
@@ -190,7 +188,6 @@
 
     /* LOGIN & SELECTOR */
     .center-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-
     .auth-box {
       width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
       border-radius: 18px; padding: 36px 30px; text-align: center; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
@@ -244,34 +241,63 @@
       display: flex; flex-direction: column; justify-content: space-between; padding: 18px 14px;
       position: sticky; top: 0; height: 100vh; overflow-y: auto;
     }
-    .sb-brand { padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .sb-brand { padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .sb-brand-name {
       font-size: 0.92rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-      display: flex; align-items: center; gap: 8px; color: #fff; margin-bottom: 7px;
+      display: flex; align-items: center; gap: 8px; color: #fff; margin-bottom: 4px;
     }
-    .sb-user { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; margin-bottom: 6px; }
-    .sb-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: #18181f; }
-    .sb-user-name { font-size: 0.86rem; font-weight: 700; color: #fff; line-height: 1.2; }
-    .sb-user-role { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .sb-brand-sub { font-size: 0.68rem; color: var(--muted-2); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
 
-    .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+    .sb-section-label {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted-2); padding: 12px 10px 5px;
+    }
+
+    .sb-user-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      margin-top: 8px;
+    }
+    .sb-user { display: flex; align-items: center; gap: 10px; }
+    .sb-user img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: #18181f; }
+    .sb-user-name { font-size: 0.85rem; font-weight: 700; color: #fff; line-height: 1.2; }
+    .sb-user-role { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+    .sb-nav { display: flex; flex-direction: column; gap: 3px; }
     .sb-btn {
-      width: 100%; background: transparent; border: none; color: var(--muted);
-      padding: 10px 13px; border-radius: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+      width: 100%; background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       text-align: left; transition: 0.14s;
     }
     .sb-btn-left { display: flex; align-items: center; gap: 10px; }
     .sb-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
-    .sb-btn.active { background: #ffffff; color: #09090b; font-weight: 700; }
+    .sb-btn.active {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: var(--border-strong);
+      color: #fff;
+      font-weight: 700;
+    }
+    .sb-btn.active-white {
+      background: #ffffff;
+      color: #09090b;
+      font-weight: 700;
+    }
 
     .sb-badge {
-      background: var(--red); color: #fff; font-size: 0.69rem; font-weight: 800;
+      background: #fff; color: #09090b; font-size: 0.69rem; font-weight: 800;
       padding: 1px 7px; border-radius: 99px;
     }
-    .sb-btn.active .sb-badge { background: #09090b; color: #fff; }
 
-    .sb-footer { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .sb-footer { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .sb-footer-icons { display: flex; justify-content: space-between; gap: 6px; }
+    .sb-icon-btn {
+      flex: 1; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--muted);
+      padding: 8px; border-radius: 9px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .sb-icon-btn:hover { color: #fff; border-color: var(--border-strong); }
 
     .main-area { flex: 1; min-width: 0; padding: 20px 28px 46px; }
 
@@ -285,7 +311,7 @@
     /* ADMIN DASHBOARD */
     .hero-card {
       background: linear-gradient(135deg, rgba(20, 20, 26, 0.94), rgba(12, 12, 16, 0.94));
-      border: 1px solid var(--border); border-radius: 18px; padding: 30px 32px; margin-bottom: 20px;
+      border: 1px solid var(--border); border-radius: 18px; padding: 28px 32px; margin-bottom: 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
     }
     .status-dot-line {
@@ -293,8 +319,8 @@
       letter-spacing: 0.1em; text-transform: uppercase; color: #34d399; margin-bottom: 10px;
     }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .hero-title { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
-    .hero-sub { color: var(--muted); font-size: 0.92rem; max-width: 480px; line-height: 1.45; }
+    .hero-title { font-size: 2.25rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px; }
+    .hero-sub { color: var(--muted); font-size: 0.9rem; max-width: 480px; line-height: 1.45; }
 
     .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .kpi-card {
@@ -311,7 +337,7 @@
     .kpi-foot { font-size: 0.72rem; color: var(--muted-2); }
     .kpi-wave { height: 18px; margin-top: 8px; opacity: 0.85; }
 
-    .admin-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .admin-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; margin-bottom: 22px; }
     .col-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; min-height: 260px; }
     .col-box-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 2px 4px; }
     .col-box-title { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
@@ -337,7 +363,7 @@
     }
     .mini-biz-actions { display: flex; gap: 7px; flex-wrap: wrap; position: relative; z-index: 1; }
 
-    /* PANEL CARD & TABLES */
+    /* PANEL CARD & COLLAPSIBLE (COMUNICADOS + CANALES DE LOGS) */
     .panel-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 18px; }
     .panel-head {
       padding: 16px 20px; border-bottom: 1px solid var(--border);
@@ -345,6 +371,91 @@
     }
     .panel-head h3 { font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .panel-body { padding: 18px 20px; }
+
+    .comm-head-left { display: flex; align-items: center; gap: 12px; }
+    .comm-icon {
+      width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; border: 1px solid rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); color: #34d399;
+    }
+    .comm-icon.neutral { border-color: var(--border); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
+    .type-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+    .type-chip {
+      background: var(--input); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 9px; cursor: pointer; font-size: 0.8rem; font-weight: 700; transition: 0.14s;
+    }
+    .type-chip:hover { color: #fff; border-color: var(--border-strong); }
+    .type-chip.active-info { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border-color: rgba(56, 189, 248, 0.55); }
+    .type-chip.active-aviso { background: rgba(234, 179, 8, 0.16); color: #facc15; border-color: rgba(234, 179, 8, 0.55); }
+    .type-chip.active-alerta { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: rgba(239, 68, 68, 0.55); }
+    .type-chip.active-exito { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.55); }
+
+    /* BANNER PREVIEW & LIVE BANNER */
+    .portal-banner {
+      border-radius: 13px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      border: 1px solid transparent;
+    }
+    .portal-banner.info { background: rgba(14, 116, 144, 0.18); border-color: rgba(56, 189, 248, 0.4); }
+    .portal-banner.aviso { background: rgba(161, 98, 7, 0.18); border-color: rgba(234, 179, 8, 0.45); }
+    .portal-banner.alerta { background: rgba(153, 27, 27, 0.22); border-color: rgba(239, 68, 68, 0.5); }
+    .portal-banner.exito { background: rgba(6, 95, 70, 0.22); border-color: rgba(16, 185, 129, 0.45); }
+
+    .portal-banner-title {
+      font-size: 0.76rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+      margin-bottom: 4px; display: flex; align-items: center; gap: 7px;
+    }
+    .portal-banner.info .portal-banner-title { color: #38bdf8; }
+    .portal-banner.aviso .portal-banner-title { color: #facc15; }
+    .portal-banner.alerta .portal-banner-title { color: #f87171; }
+    .portal-banner.exito .portal-banner-title { color: #34d399; }
+    .portal-banner-msg { font-size: 0.86rem; color: #e2e8f0; line-height: 1.45; white-space: pre-wrap; }
+
+    /* DISCORD EMBED PREVIEW */
+    .discord-embed-preview {
+      background: #2b2d31;
+      border-left: 4px solid #10b981;
+      border-radius: 6px;
+      padding: 14px 16px;
+      max-width: 440px;
+      color: #f2f3f5;
+      font-size: 0.84rem;
+    }
+    .discord-embed-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 10px; }
+    .discord-embed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .discord-embed-field strong { display: block; font-size: 0.76rem; color: #f2f3f5; margin-bottom: 2px; }
+    .discord-embed-field span { font-size: 0.82rem; color: #dbdee1; }
+    .discord-embed-footer { font-size: 0.72rem; color: #949ba4; margin-top: 8px; }
+
+    /* MANDO DE OPERACIONES (INFORMES UNIFICADOS) */
+    .ops-top-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .ops-stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 15px; border-radius: 10px; background: var(--input); border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .ops-stat-row:last-child { margin-bottom: 0; }
+    .assigned-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .assigned-mini-card {
+      background: var(--input); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .report-batch-card {
+      background: rgba(12, 12, 16, 0.9); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .report-batch-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pagination-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted);
+    }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -366,18 +477,6 @@
     .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* MI NEGOCIO */
-    .normativa-banner {
-      background: rgba(14, 116, 144, 0.16); border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 13px; padding: 14px 18px; margin-bottom: 22px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-    }
-    .normativa-title {
-      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.07em;
-      text-transform: uppercase; color: #38bdf8; margin-bottom: 4px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .normativa-text { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
-
     .biz-page-title { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 4px; }
     .biz-page-sub { color: var(--muted); font-size: 0.86rem; margin-bottom: 20px; }
 
@@ -468,15 +567,14 @@
       position: fixed; bottom: 22px; right: 22px; background: #18181f;
       border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; padding: 12px 18px;
       border-radius: 12px; font-size: 0.84rem; font-weight: 600;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7); z-index: 200; max-width: 420px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7); z-index: 200; max-width: 440px;
     }
 
     @media (max-width: 1180px) {
       .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .admin-cols-3 { grid-template-columns: 1fr; }
+      .admin-cols-3, .ops-top-grid, .form-grid-2 { grid-template-columns: 1fr; }
       .biz-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .biz-metrics-3 { grid-template-columns: 1fr; }
-      .calc-layout { grid-template-columns: 1fr; }
+      .biz-metrics-3, .calc-layout { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
       .shell-layout { flex-direction: column; }
@@ -498,9 +596,7 @@
       <p class="muted" style="margin-bottom:24px; line-height:1.45;">
         Inicia sesión con tu Discord para acceder al Panel de Administración o al panel privado de tu negocio.
       </p>
-
       <div id="auth-error" class="error-msg hidden"></div>
-
       <a href="/auth/discord" class="btn btn-discord btn-full">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
@@ -539,9 +635,7 @@
           <h1 class="selector-title">¿A dónde quieres entrar?</h1>
         </div>
       </div>
-
       <div id="selector-cards" class="dest-list"></div>
-
       <div class="selector-logout">
         <button class="link-btn" type="button" onclick="logout()">↪ Cerrar sesión</button>
       </div>
@@ -553,18 +647,12 @@
     <aside class="sidebar">
       <div>
         <div class="sb-brand">
-          <div class="sb-brand-name">🛡️ ORIGEN.RP</div>
-          <div id="admin-bot-pill" class="pill pill-gray">🤖 Bot: Verificando</div>
+          <div class="sb-brand-name">🛡️ ORIGEN RP</div>
+          <div class="sb-brand-sub">RENOVACIONES</div>
+          <div id="admin-bot-pill" class="pill pill-gray" style="margin-top:8px;">🤖 Bot: Verificando</div>
         </div>
 
-        <div class="sb-user">
-          <img id="admin-sb-avatar" class="hidden" alt="Avatar" />
-          <div>
-            <div class="sb-user-name" id="admin-sb-name"></div>
-            <div class="sb-user-role" id="admin-sb-role"></div>
-          </div>
-        </div>
-
+        <div class="sb-section-label">PLATAFORMA</div>
         <nav class="sb-nav">
           <button class="sb-btn active" id="atab-inicio" data-aview="inicio">
             <span class="sb-btn-left">⊞ Inicio</span>
@@ -575,12 +663,23 @@
           <button class="sb-btn" id="atab-calendario" data-aview="calendario">
             <span class="sb-btn-left">📅 Calendario</span>
           </button>
+        </nav>
+
+        <div class="sb-section-label">OPERACIONES</div>
+        <nav class="sb-nav">
           <button class="sb-btn" id="atab-informes" data-aview="informes">
-            <span class="sb-btn-left">📝 Informes</span>
+            <span class="sb-btn-left">📝 Informes Semanales</span>
           </button>
           <button class="sb-btn" id="atab-eventos" data-aview="eventos">
             <span class="sb-btn-left">🎉 Eventos</span>
             <span id="badge-events" class="sb-badge hidden">0</span>
+          </button>
+        </nav>
+
+        <div id="sb-admin-section-title" class="sb-section-label hidden">ADMINISTRACIÓN</div>
+        <nav class="sb-nav">
+          <button class="sb-btn hidden" id="atab-comunicados" data-aview="comunicados">
+            <span class="sb-btn-left">📡 Comunicados &amp; Logs</span>
           </button>
           <button class="sb-btn hidden" id="atab-accesos" data-aview="accesos">
             <span class="sb-btn-left">🔐 Accesos</span>
@@ -593,12 +692,23 @@
       </div>
 
       <div class="sb-footer">
-        <button class="sb-btn" type="button" onclick="openSelector()">
-          <span class="sb-btn-left">⇄ Cambiar destino</span>
-        </button>
-        <button class="sb-btn" type="button" onclick="logout()">
-          <span class="sb-btn-left">↪ Cerrar Sesión</span>
-        </button>
+        <div class="sb-footer-icons">
+          <button class="sb-icon-btn" type="button" title="Cambiar destino" onclick="openSelector()">⇄ Destino</button>
+          <button class="sb-icon-btn" type="button" title="Cerrar sesión" onclick="logout()">↪ Salir</button>
+        </div>
+        <div class="sb-user-card">
+          <div class="sb-user">
+            <img id="admin-sb-avatar" class="hidden" alt="Avatar" />
+            <div>
+              <div class="sb-user-name" id="admin-sb-name"></div>
+              <div class="sb-user-role" id="admin-sb-role"></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--muted); margin-top:8px; padding-top:7px; border-top:1px solid var(--border);">
+            <span>ACCESO</span>
+            <strong id="admin-sb-bizcount" style="color:#fff;">0 negocios</strong>
+          </div>
+        </div>
       </div>
     </aside>
 
@@ -757,69 +867,87 @@
         </div>
       </section>
 
-      <!-- ADMIN: INFORMES SEMANALES -->
+      <!-- ADMIN: INFORMES SEMANALES (MANDO DE OPERACIONES) -->
       <section id="aview-informes" class="aview hidden">
-        <div id="my-assigned-box" class="panel-card hidden">
-          <div class="panel-head"><h3>🏪 Locales Asignados a Tu Cargo</h3></div>
-          <div class="panel-body" id="my-assigned-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        <div style="margin-bottom:18px;">
+          <h1 class="biz-page-title">MANDO DE OPERACIONES</h1>
+          <p class="muted">Creación y control centralizado de informes semanales de stock y estado de locales comerciales.</p>
         </div>
 
-        <div id="report-form-card" class="panel-card hidden">
+        <!-- ASIGNACIÓN DE NEGOCIOS A ENCARGADOS (SOLO PRINCIPAL / OWNER) -->
+        <div id="ops-assign-card" class="panel-card hidden">
           <div class="panel-head">
-            <h3>📝 Registrar Informe Semanal</h3>
-            <span class="muted">Fecha y hora registradas automáticamente</span>
-          </div>
-          <div class="panel-body">
-            <form id="report-form">
-              <div class="form-grid">
-                <div class="form-group">
-                  <label for="rep-business">Negocio *</label>
-                  <select id="rep-business" required></select>
-                </div>
-                <div class="form-group">
-                  <label for="rep-stock">¿Tiene Stock? *</label>
-                  <select id="rep-stock" required></select>
-                </div>
-                <div class="form-group">
-                  <label for="rep-activity">Actividad del Local *</label>
-                  <select id="rep-activity" required></select>
-                </div>
-                <div class="form-group">
-                  <label for="rep-sanction">Sanción</label>
-                  <select id="rep-sanction"></select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="rep-obs">Observaciones</label>
-                <textarea id="rep-obs" rows="3" placeholder="Detalles de la revisión semanal..."></textarea>
-              </div>
-              <button type="submit" class="btn btn-white">💾 Guardar Informe Semanal</button>
-            </form>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head">
-            <h3>📊 Historial de Informes Semanales</h3>
-            <input type="text" id="rep-search" placeholder="🔍 Filtrar informes..." style="max-width:260px;" />
+            <div>
+              <h3>📋 ASIGNACIÓN DE NEGOCIOS A ENCARGADOS</h3>
+              <span class="muted">Designa qué locales deben auditar y reportar los Encargados de Negocios esta semana.</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="assign-search" placeholder="🔍 Buscar local o dueño..." style="width:210px;" />
+              <select id="assign-filter-enc" style="width:190px;"><option value="">Todos los Encargados</option></select>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Fecha y Hora</th>
-                  <th>Local</th>
-                  <th>Encargado</th>
-                  <th>Stock</th>
-                  <th>Actividad</th>
-                  <th>Sanción</th>
-                  <th>Observaciones</th>
-                  <th id="th-rep-actions" class="hidden">Acción</th>
+                  <th>Local Comercial</th>
+                  <th>Propietario</th>
+                  <th>Encargado Asignado</th>
                 </tr>
               </thead>
-              <tbody id="reports-tbody"></tbody>
+              <tbody id="ops-assign-tbody"></tbody>
             </table>
           </div>
+          <div class="pagination-bar">
+            <span id="assign-page-info">Mostrando 0 de 0 locales</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn btn-sm" type="button" id="assign-prev">‹</button>
+              <strong id="assign-page-num">1 / 1</strong>
+              <button class="btn btn-sm" type="button" id="assign-next">›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOCALES A MI CARGO + ESTADO DE OPERACIONES -->
+        <div class="ops-top-grid">
+          <div class="panel-card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <h3>🏪 LOCALES A MI CARGO (<span id="my-assigned-count">0</span>)</h3>
+              <button id="btn-open-report-modal" class="btn btn-white btn-sm hidden" type="button" onclick="openWeeklyReportModal()">📋 REGISTRAR INFORME SEMANAL</button>
+            </div>
+            <div class="panel-body">
+              <div id="my-assigned-cards" class="assigned-cards-grid"></div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <h3>📈 ESTADO DE OPERACIONES</h3>
+            </div>
+            <div class="panel-body">
+              <div class="ops-stat-row">
+                <span class="muted">Total de Locales</span>
+                <strong id="ops-stat-total" style="font-size:1.15rem;">0</strong>
+              </div>
+              <div class="ops-stat-row">
+                <span class="muted">Informes Semanales (Lotes)</span>
+                <strong id="ops-stat-batches" style="font-size:1.15rem;">0</strong>
+              </div>
+              <div class="ops-stat-row">
+                <span class="muted">Negocios Reportados</span>
+                <strong id="ops-stat-reported" style="font-size:1.15rem;">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTORIAL DE INFORMES SEMANALES UNIFICADOS -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <h3>📚 HISTORIAL DE INFORMES SEMANALES UNIFICADOS (<span id="rep-batches-count">0</span>)</h3>
+            <input type="text" id="rep-search" placeholder="🔍 Filtrar por local, encargado o sanción..." style="max-width:290px;" />
+          </div>
+          <div class="panel-body" id="reports-unified-list"></div>
         </div>
       </section>
 
@@ -853,6 +981,153 @@
               </thead>
               <tbody id="admin-events-tbody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN: COMUNICADOS & CANALES DE LOGS -->
+      <section id="aview-comunicados" class="aview hidden">
+        <!-- BLOQUE 1: COMUNICADOS -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="comm-head-left">
+              <div class="comm-icon">📡</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong style="font-size:0.9rem; letter-spacing:0.06em;">COMUNICADOS</strong>
+                  <span id="comm-live-pill" class="pill pill-gray">INACTIVO</span>
+                </div>
+                <div class="muted" style="font-size:0.76rem;">Banner en portales · Difusión masiva por el bot</div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn btn-sm" type="button" onclick="openBroadcastModal()">📢 Difusión Global</button>
+              <button class="btn btn-sm" type="button" onclick="toggleCardBody('comm-body', this)">⌃</button>
+            </div>
+          </div>
+
+          <div id="comm-body" class="panel-body">
+            <div class="form-group">
+              <label>TIPO DE ANUNCIO</label>
+              <div class="type-selector" id="banner-type-selector">
+                <button type="button" class="type-chip active-info" data-btype="info">Info</button>
+                <button type="button" class="type-chip" data-btype="aviso">Aviso</button>
+                <button type="button" class="type-chip" data-btype="alerta">Alerta</button>
+                <button type="button" class="type-chip" data-btype="exito">Éxito</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="comm-title">TÍTULO DEL BANNER</label>
+              <input type="text" id="comm-title" placeholder="Ej. NORMATIVA BASICA ACTIVIDAD" />
+            </div>
+
+            <div class="form-group">
+              <label for="comm-message">MENSAJE</label>
+              <textarea id="comm-message" rows="3" placeholder="Escribe el comunicado que verán todos los dueños y empleados en su portal..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>VISTA PREVIA DEL BANNER</label>
+              <div id="comm-preview" class="portal-banner info">
+                <div>
+                  <div class="portal-banner-title">● <span id="comm-prev-title">SIN TÍTULO</span></div>
+                  <div class="portal-banner-msg" id="comm-prev-msg">Escribe un mensaje para ver cómo aparecerá en los portales.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button class="btn btn-green" type="button" onclick="saveBannerSettings(true)">📡 Publicar Banner</button>
+              <button class="btn btn-red" type="button" onclick="saveBannerSettings(false)">✕ Retirar Banner</button>
+              <button class="btn" type="button" onclick="saveBannerSettings(null)">Guardar cambios</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 2: CANALES DE LOGS (TODOS VACÍOS POR DEFECTO) -->
+        <div class="panel-card">
+          <div class="panel-head">
+            <div class="comm-head-left">
+              <div class="comm-icon neutral">📡</div>
+              <div>
+                <strong style="font-size:0.9rem; letter-spacing:0.06em;">CANALES DE LOGS</strong>
+                <div class="muted" style="font-size:0.76rem;">ID del canal de Discord por evento. Vacío = no se registra. Los envía el bot.</div>
+              </div>
+            </div>
+            <button class="btn btn-sm" type="button" onclick="toggleCardBody('logs-channels-body', this)">⌃</button>
+          </div>
+
+          <div id="logs-channels-body" class="panel-body">
+            <form id="log-channels-form">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="log-ch-negocio_creado">🏪 NEGOCIO CREADO</label>
+                  <input type="text" id="log-ch-negocio_creado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-negocio_entregado">🎉 NEGOCIO ENTREGADO</label>
+                  <input type="text" id="log-ch-negocio_entregado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-negocio_editado">✏️ NEGOCIO EDITADO</label>
+                  <input type="text" id="log-ch-negocio_editado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-negocio_renovado">🔄 NEGOCIO RENOVADO</label>
+                  <input type="text" id="log-ch-negocio_renovado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-negocio_liberado">🔓 NEGOCIO LIBERADO</label>
+                  <input type="text" id="log-ch-negocio_liberado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-negocio_expirado">❌ NEGOCIO EXPIRADO</label>
+                  <input type="text" id="log-ch-negocio_expirado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-jefe_anadido">👑 JEFE AÑADIDO</label>
+                  <input type="text" id="log-ch-jefe_anadido" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-jefe_retirado">👑 JEFE RETIRADO</label>
+                  <input type="text" id="log-ch-jefe_retirado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-subusuario_anadido">👤 SUB-USUARIO AÑADIDO</label>
+                  <input type="text" id="log-ch-subusuario_anadido" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-subusuario_retirado">👤 SUB-USUARIO RETIRADO</label>
+                  <input type="text" id="log-ch-subusuario_retirado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-subjefe_ascendido">🛡️ SUB-JEFE ASCENDIDO</label>
+                  <input type="text" id="log-ch-subjefe_ascendido" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+                <div class="form-group">
+                  <label for="log-ch-subjefe_degradado">🛡️ SUB-JEFE DEGRADADO</label>
+                  <input type="text" id="log-ch-subjefe_degradado" value="" placeholder="ID del canal de Discord (vacío = desactivado)" />
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-top:10px; padding-top:14px; border-top:1px solid var(--border);">
+                <button type="submit" class="btn btn-white">Guardar canales de logs</button>
+                <div>
+                  <div class="muted" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Formato de Embed en Discord</div>
+                  <div class="discord-embed-preview">
+                    <div class="discord-embed-title">🎉 Negocio entregado</div>
+                    <div class="discord-embed-grid">
+                      <div class="discord-embed-field"><strong>🏪 Negocio</strong><span>Ejemplo Local</span></div>
+                      <div class="discord-embed-field"><strong>👤 Dueño</strong><span>Nombre Jefe</span></div>
+                      <div class="discord-embed-field"><strong>📅 Renovación</strong><span>2026-12-30</span></div>
+                    </div>
+                    <div class="discord-embed-field"><strong>🛠️ Acción por</strong><span>Admin (<span style="background:rgba(88,101,242,0.3); color:#c9cdfb; padding:1px 4px; border-radius:4px;">@Staff</span>)</span></div>
+                    <div class="discord-embed-footer">Origen RP · Logs · Hoy</div>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </section>
@@ -916,10 +1191,10 @@
       <div>
         <div class="sb-brand">
           <div class="sb-brand-name">🏢 <span id="bp-sb-bizname">NEGOCIO</span></div>
-          <span id="bp-sb-status" class="pill pill-green">ACTIVO</span>
+          <span id="bp-sb-status" class="pill pill-green" style="margin-top:4px;">ACTIVO</span>
         </div>
 
-        <div class="sb-user">
+        <div class="sb-user" style="padding:6px 8px 14px;">
           <img id="bp-sb-avatar" class="hidden" alt="Avatar" />
           <div>
             <div class="sb-user-name" id="bp-sb-username"></div>
@@ -928,46 +1203,29 @@
         </div>
 
         <nav class="sb-nav">
-          <button class="sb-btn active" data-bview="inicio">
-            <span class="sb-btn-left">⊞ Inicio</span>
-          </button>
-          <button class="sb-btn" data-bview="calculadora">
-            <span class="sb-btn-left">🧮 Calculadora</span>
-          </button>
-          <button class="sb-btn" data-bview="historial">
-            <span class="sb-btn-left">🕒 Historial</span>
-          </button>
-          <button class="sb-btn" data-bview="evento">
-            <span class="sb-btn-left">📅 Solicitar Evento</span>
-          </button>
-          <button class="sb-btn" data-bview="ajustes">
-            <span class="sb-btn-left">⚙️ Ajustes</span>
-          </button>
-          <button class="sb-btn" data-bview="equipo">
-            <span class="sb-btn-left">👥 Equipo</span>
-          </button>
+          <button class="sb-btn active-white" data-bview="inicio"><span class="sb-btn-left">⊞ Inicio</span></button>
+          <button class="sb-btn" data-bview="calculadora"><span class="sb-btn-left">🧮 Calculadora</span></button>
+          <button class="sb-btn" data-bview="historial"><span class="sb-btn-left">🕒 Historial</span></button>
+          <button class="sb-btn" data-bview="evento"><span class="sb-btn-left">📅 Solicitar Evento</span></button>
+          <button class="sb-btn" data-bview="ajustes"><span class="sb-btn-left">⚙️ Ajustes</span></button>
+          <button class="sb-btn" data-bview="equipo"><span class="sb-btn-left">👥 Equipo</span></button>
         </nav>
       </div>
 
       <div class="sb-footer">
-        <button class="sb-btn" type="button" onclick="openSelector()">
-          <span class="sb-btn-left">⇄ Cambiar destino</span>
-        </button>
-        <button class="sb-btn" type="button" onclick="logout()">
-          <span class="sb-btn-left">↪ Cerrar Sesión</span>
-        </button>
+        <button class="sb-btn" type="button" onclick="openSelector()"><span class="sb-btn-left">⇄ Cambiar destino</span></button>
+        <button class="sb-btn" type="button" onclick="logout()"><span class="sb-btn-left">↪ Cerrar Sesión</span></button>
       </div>
     </aside>
 
     <main class="main-area">
-      <div id="bp-normativa" class="normativa-banner">
+      <!-- BANNER DINÁMICO CONTROLADO DESDE COMUNICADOS -->
+      <div id="bp-live-banner" class="portal-banner info hidden" style="margin-bottom:22px;">
         <div>
-          <div class="normativa-title">● NORMATIVA BÁSICA ACTIVIDAD</div>
-          <div class="normativa-text">
-            A partir de ahora los negocios tendrán 3 días máximos de inactividad. Si se pasa este plazo el negocio recibirá un warn. Si acumulas 2 warns seguidos se retirará el negocio.
-          </div>
+          <div class="portal-banner-title">● <span id="bp-banner-title"></span></div>
+          <div class="portal-banner-msg" id="bp-banner-msg"></div>
         </div>
-        <button class="link-btn" type="button" onclick="document.getElementById('bp-normativa').classList.add('hidden')">✕</button>
+        <button class="link-btn" type="button" onclick="document.getElementById('bp-live-banner').classList.add('hidden')">✕</button>
       </div>
 
       <!-- MI NEGOCIO: INICIO -->
@@ -988,22 +1246,10 @@
           </div>
 
           <div class="biz-summary-grid">
-            <div class="meta-item">
-              <small>VENCIMIENTO</small>
-              <strong id="bp-ov-renewal">📅 —</strong>
-            </div>
-            <div class="meta-item">
-              <small>DÍAS RESTANTES</small>
-              <strong id="bp-ov-days">—</strong>
-            </div>
-            <div class="meta-item">
-              <small>CAPITAL</small>
-              <strong id="bp-ov-capital" style="color:#34d399;">$0</strong>
-            </div>
-            <div class="meta-item">
-              <small>PRECIO MENSUAL</small>
-              <strong id="bp-ov-xp" class="xp-purple">0 XP</strong>
-            </div>
+            <div class="meta-item"><small>VENCIMIENTO</small><strong id="bp-ov-renewal">📅 —</strong></div>
+            <div class="meta-item"><small>DÍAS RESTANTES</small><strong id="bp-ov-days">—</strong></div>
+            <div class="meta-item"><small>CAPITAL</small><strong id="bp-ov-capital" style="color:#34d399;">$0</strong></div>
+            <div class="meta-item"><small>PRECIO MENSUAL</small><strong id="bp-ov-xp" class="xp-purple">0 XP</strong></div>
           </div>
         </div>
 
@@ -1029,21 +1275,9 @@
         </div>
 
         <div class="biz-metrics-3">
-          <div class="biz-metric-card">
-            <small>ÓRDENES TOTALES</small>
-            <div class="biz-metric-val" id="bp-stat-orders">0</div>
-            <div class="muted">🛒</div>
-          </div>
-          <div class="biz-metric-card">
-            <small>TOTAL VENTAS</small>
-            <div class="biz-metric-val" id="bp-stat-sales">$0</div>
-            <div class="muted">📈</div>
-          </div>
-          <div class="biz-metric-card">
-            <small>BENEFICIO TOTAL</small>
-            <div class="biz-metric-val magenta" id="bp-stat-profit">$0</div>
-            <div style="color:var(--purple);">🏅</div>
-          </div>
+          <div class="biz-metric-card"><small>ÓRDENES TOTALES</small><div class="biz-metric-val" id="bp-stat-orders">0</div><div class="muted">🛒</div></div>
+          <div class="biz-metric-card"><small>TOTAL VENTAS</small><div class="biz-metric-val" id="bp-stat-sales">$0</div><div class="muted">📈</div></div>
+          <div class="biz-metric-card"><small>BENEFICIO TOTAL</small><div class="biz-metric-val magenta" id="bp-stat-profit">$0</div><div style="color:var(--purple);">🏅</div></div>
         </div>
 
         <div class="panel-card">
@@ -1082,14 +1316,8 @@
             <div class="panel-body">
               <div id="calc-cart-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
 
-              <div class="form-group">
-                <label for="calc-client">Cliente (opcional)</label>
-                <input type="text" id="calc-client" placeholder="Nombre del cliente" />
-              </div>
-              <div class="form-group">
-                <label for="calc-notes">Notas (opcional)</label>
-                <input type="text" id="calc-notes" placeholder="Detalles de la venta..." />
-              </div>
+              <div class="form-group"><label for="calc-client">Cliente (opcional)</label><input type="text" id="calc-client" placeholder="Nombre del cliente" /></div>
+              <div class="form-group"><label for="calc-notes">Notas (opcional)</label><input type="text" id="calc-notes" placeholder="Detalles de la venta..." /></div>
 
               <div style="background:var(--input); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px; display:flex; flex-direction:column; gap:6px;">
                 <div style="display:flex; justify-content:space-between;"><span class="muted">Costo total:</span><strong id="cart-cost">$0</strong></div>
@@ -1107,7 +1335,6 @@
       <section id="bview-historial" class="bview hidden">
         <h1 class="biz-page-title">HISTORIAL DE VENTAS</h1>
         <p class="biz-page-sub">Todo lo que se ha vendido en el negocio.</p>
-
         <div class="panel-card">
           <div class="panel-head">
             <h3>🕒 Ventas Registradas</h3>
@@ -1117,12 +1344,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Fecha y Hora</th>
-                  <th>Vendedor</th>
-                  <th>Cliente</th>
-                  <th>Ítems Vendidos</th>
-                  <th>Total Venta</th>
-                  <th>Beneficio</th>
+                  <th>Fecha y Hora</th><th>Vendedor</th><th>Cliente</th><th>Ítems Vendidos</th><th>Total Venta</th><th>Beneficio</th>
                   <th id="th-sale-del" class="hidden">Acción</th>
                 </tr>
               </thead>
@@ -1136,33 +1358,17 @@
       <section id="bview-evento" class="bview hidden">
         <h1 class="biz-page-title">SOLICITAR EVENTO</h1>
         <p class="biz-page-sub">Envía tu solicitud directamente a la sección de Eventos de Administración.</p>
-
         <div class="panel-card">
           <div class="panel-head"><h3>🎉 Nueva Solicitud de Evento</h3></div>
           <div class="panel-body">
             <form id="bp-event-form">
               <div class="form-grid">
-                <div class="form-group">
-                  <label for="ev-title">Título del Evento *</label>
-                  <input type="text" id="ev-title" placeholder="Ej. Fiesta en Vanilla, Car Meet..." required />
-                </div>
-                <div class="form-group">
-                  <label for="ev-date">Fecha Propuesta *</label>
-                  <input type="date" id="ev-date" required />
-                </div>
-                <div class="form-group">
-                  <label for="ev-time">Hora</label>
-                  <input type="text" id="ev-time" placeholder="Ej. 21:00 MX" />
-                </div>
-                <div class="form-group">
-                  <label for="ev-location">Ubicación</label>
-                  <input type="text" id="ev-location" placeholder="Ej. Local / Zona" />
-                </div>
+                <div class="form-group"><label for="ev-title">Título del Evento *</label><input type="text" id="ev-title" placeholder="Ej. Fiesta en Vanilla..." required /></div>
+                <div class="form-group"><label for="ev-date">Fecha Propuesta *</label><input type="date" id="ev-date" required /></div>
+                <div class="form-group"><label for="ev-time">Hora</label><input type="text" id="ev-time" placeholder="Ej. 21:00 MX" /></div>
+                <div class="form-group"><label for="ev-location">Ubicación</label><input type="text" id="ev-location" placeholder="Ej. Local / Zona" /></div>
               </div>
-              <div class="form-group">
-                <label for="ev-desc">Descripción</label>
-                <textarea id="ev-desc" rows="3" placeholder="Detalles del evento solicitado..."></textarea>
-              </div>
+              <div class="form-group"><label for="ev-desc">Descripción</label><textarea id="ev-desc" rows="3" placeholder="Detalles del evento..."></textarea></div>
               <button type="submit" class="btn btn-white">📨 Enviar a Eventos</button>
             </form>
           </div>
@@ -1172,15 +1378,7 @@
           <div class="panel-head"><h3>📋 Mis Solicitudes de Eventos</h3></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Evento</th>
-                  <th>Fecha / Hora</th>
-                  <th>Solicitado por</th>
-                  <th>Estado</th>
-                  <th>Respuesta Admin</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Evento</th><th>Fecha / Hora</th><th>Solicitado por</th><th>Estado</th><th>Respuesta Admin</th></tr></thead>
               <tbody id="bp-events-tbody"></tbody>
             </table>
           </div>
@@ -1191,7 +1389,6 @@
       <section id="bview-ajustes" class="bview hidden">
         <h1 class="biz-page-title">AJUSTES</h1>
         <p class="biz-page-sub">Configuración de la calculadora: añade o edita los ítems a la venta.</p>
-
         <div id="bp-item-form-card" class="panel-card hidden">
           <div class="panel-head">
             <h3 id="bp-item-form-title">➕ Añadir Ítem a la Calculadora</h3>
@@ -1201,22 +1398,10 @@
             <form id="bp-item-form">
               <input type="hidden" id="item-edit-id" />
               <div class="form-grid">
-                <div class="form-group">
-                  <label for="item-name">Nombre del Ítem *</label>
-                  <input type="text" id="item-name" placeholder="Ej. Trago, Kit de reparación..." required />
-                </div>
-                <div class="form-group">
-                  <label for="item-cat">Categoría</label>
-                  <input type="text" id="item-cat" placeholder="Ej. Barra, Taller, General" />
-                </div>
-                <div class="form-group">
-                  <label for="item-cost">Costo ($)</label>
-                  <input type="number" id="item-cost" min="0" step="1" value="0" />
-                </div>
-                <div class="form-group">
-                  <label for="item-sell">Precio de Venta ($) *</label>
-                  <input type="number" id="item-sell" min="0" step="1" value="0" required />
-                </div>
+                <div class="form-group"><label for="item-name">Nombre del Ítem *</label><input type="text" id="item-name" required /></div>
+                <div class="form-group"><label for="item-cat">Categoría</label><input type="text" id="item-cat" placeholder="Ej. Barra, Taller" /></div>
+                <div class="form-group"><label for="item-cost">Costo ($)</label><input type="number" id="item-cost" min="0" step="1" value="0" /></div>
+                <div class="form-group"><label for="item-sell">Precio de Venta ($) *</label><input type="number" id="item-sell" min="0" step="1" value="0" required /></div>
               </div>
               <button type="submit" id="btn-save-item" class="btn btn-white">💾 Guardar Ítem</button>
             </form>
@@ -1228,14 +1413,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Categoría</th>
-                  <th>Costo</th>
-                  <th>Precio Venta</th>
-                  <th>Beneficio</th>
-                  <th id="th-item-actions" class="hidden">Acciones</th>
-                </tr>
+                <tr><th>Nombre</th><th>Categoría</th><th>Costo</th><th>Precio Venta</th><th>Beneficio</th><th id="th-item-actions" class="hidden">Acciones</th></tr>
               </thead>
               <tbody id="bp-items-tbody"></tbody>
             </table>
@@ -1247,7 +1425,6 @@
       <section id="bview-equipo" class="bview hidden">
         <h1 class="biz-page-title">EQUIPO</h1>
         <p class="biz-page-sub">Elige quiénes pueden ver y usar el panel de este negocio.</p>
-
         <div id="bp-team-form-card" class="panel-card hidden">
           <div class="panel-head">
             <h3>➕ Añadir Miembro al Equipo</h3>
@@ -1256,20 +1433,11 @@
           <div class="panel-body">
             <form id="bp-team-form">
               <div class="form-grid">
-                <div class="form-group">
-                  <label for="tm-discord">ID de Discord *</label>
-                  <input type="text" id="tm-discord" placeholder="Ej. 849201938475629182" required />
-                </div>
-                <div class="form-group">
-                  <label for="tm-name">Nombre / Alias</label>
-                  <input type="text" id="tm-name" placeholder="Nombre del miembro" />
-                </div>
+                <div class="form-group"><label for="tm-discord">ID de Discord *</label><input type="text" id="tm-discord" placeholder="Ej. 849201938475629182" required /></div>
+                <div class="form-group"><label for="tm-name">Nombre / Alias</label><input type="text" id="tm-name" placeholder="Nombre del miembro" /></div>
                 <div class="form-group">
                   <label for="tm-role">Rol en el Negocio</label>
-                  <select id="tm-role">
-                    <option value="Empleado">Empleado</option>
-                    <option value="Sub-usuario">Sub-usuario</option>
-                  </select>
+                  <select id="tm-role"><option value="Empleado">Empleado</option><option value="Sub-usuario">Sub-usuario</option></select>
                 </div>
               </div>
               <button type="submit" class="btn btn-white">➕ Añadir al Equipo</button>
@@ -1281,14 +1449,7 @@
           <div class="panel-head"><h3>👥 Miembros con Acceso al Negocio</h3></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>ID de Discord</th>
-                  <th>Rol</th>
-                  <th id="th-team-actions" class="hidden">Acción</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Nombre</th><th>ID de Discord</th><th>Rol</th><th id="th-team-actions" class="hidden">Acción</th></tr></thead>
               <tbody id="bp-team-tbody"></tbody>
             </table>
           </div>
@@ -1315,13 +1476,26 @@
 
           <div class="form-group">
             <label for="biz-owner-name">DUEÑO DEL NEGOCIO (IC / OOC)</label>
-            <input type="text" id="biz-owner-name" placeholder="Ej. Franklin Clinton (déjalo vacío si está disponible)" />
+            <input type="text" id="biz-owner-name" placeholder="Ej. Franklin Clinton (vacío si está disponible)" />
           </div>
 
           <div class="form-group">
-            <label for="biz-owner-discord">💬 DISCORD (OOC)</label>
-            <input type="text" id="biz-owner-discord" placeholder="Ej. ID numérico de Discord (ej. 849201938475629182)" />
-            <span class="form-hint">Usa el ID numérico de Discord si deseas activar el portal del dueño y asignar su rol con el bot.</span>
+            <label for="biz-owner-discord">💬 DISCORD DEL JEFE (ID NUMÉRICO OOC)</label>
+            <input type="text" id="biz-owner-discord" placeholder="Ej. 849201938475629182" />
+            <span class="form-hint">Al poner el ID numérico del jefe, el bot le asignará automáticamente el <strong>Rol Global de Jefe</strong> y el <strong>Rol del Negocio</strong>.</span>
+          </div>
+
+          <!-- BLOQUE DINÁMICO QUE PIDE EL ROL DEL NEGOCIO AL DETECTAR ID DE JEFE -->
+          <div id="biz-auto-boss-role-box" class="role-auto-box hidden">
+            <div class="role-auto-title">👑 ASIGNACIÓN AUTOMÁTICA DE ROL DE JEFE + ROL DEL NEGOCIO</div>
+            <div class="form-hint" style="margin-bottom:10px;">
+              Se detectó el ID de Discord del jefe. Indica aquí el <strong>Rol del Negocio</strong> para que el bot le entregue ambos roles y desbloquee su categoría al instante.
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="biz-discord-role">🛡️ DISCORD ROL ID DEL NEGOCIO *</label>
+              <select id="biz-role-catalog-pick" style="margin-bottom:8px;"><option value="">— Elegir rol guardado del catálogo —</option></select>
+              <input type="text" id="biz-discord-role" placeholder="Ej. 1484372166588895252" />
+            </div>
           </div>
 
           <div class="form-grid">
@@ -1342,7 +1516,7 @@
 
           <div class="form-group">
             <label for="biz-notes">📝 NOTAS U OBSERVACIONES</label>
-            <textarea id="biz-notes" rows="3" placeholder="Escribe alguna anotación relevante..."></textarea>
+            <textarea id="biz-notes" rows="2" placeholder="Escribe alguna anotación relevante..."></textarea>
           </div>
 
           <!-- ACTIVAR PORTAL DEL PROPIETARIO -->
@@ -1376,17 +1550,16 @@
                 <span class="form-hint">Clasifica el negocio. Se conserva al liberar.</span>
               </div>
 
-              <div class="form-group">
-                <label for="biz-discord-role">🛡️ DISCORD ROL ID <span class="muted" style="text-transform:none;">(opcional · único)</span></label>
-                <select id="biz-role-catalog-pick" style="margin-bottom:8px;"><option value="">— Elegir rol guardado del catálogo —</option></select>
-                <input type="text" id="biz-discord-role" placeholder="Ej. 1484372166588895252" />
-                <span class="form-hint">ID numérico del rol de Discord. Dos negocios no pueden tener el mismo. Desbloquea la categoría y se conserva al liberar.</span>
+              <div class="form-group" id="biz-role-adv-fallback">
+                <label for="biz-discord-role-adv">🛡️ DISCORD ROL ID <span class="muted" style="text-transform:none;">(opcional · único)</span></label>
+                <input type="text" id="biz-discord-role-adv" placeholder="Ej. 1484372166588895252" />
+                <span class="form-hint">ID numérico del rol del negocio. Se conserva al liberar y desbloquea la categoría.</span>
               </div>
 
               <div class="form-group">
                 <label for="biz-category-id">💬 ID DE CATEGORÍA DE DISCORD</label>
                 <input type="text" id="biz-category-id" placeholder="Ej. 1490144245036875877" />
-                <span class="form-hint">ID de la categoría del negocio. Se desbloquea automáticamente con el rol; al liberar, el bot borra y recrea sus canales.</span>
+                <span class="form-hint">Se desbloquea con el rol del negocio; al liberar, el bot borra y recrea sus canales.</span>
               </div>
 
               <div class="form-group">
@@ -1400,7 +1573,7 @@
                   <input type="text" id="biz-subboss-input" placeholder="Ej. 280819370861658114" />
                   <button class="btn" type="button" id="btn-add-subboss">Añadir</button>
                 </div>
-                <span class="form-hint">Cada sub-jefe recibe el rol del negocio y entra al panel del negocio. Se quitan al liberar o al eliminarlos.</span>
+                <span class="form-hint">Cada sub-jefe recibe el rol del negocio y entra al panel. Se quitan al liberar.</span>
                 <div id="biz-subboss-list" style="display:flex; flex-direction:column; gap:7px; margin-top:10px;"></div>
               </div>
             </div>
@@ -1412,6 +1585,60 @@
               <button class="btn" type="button" onclick="closeModal('biz-modal')">Cancelar</button>
               <button class="btn btn-white" type="submit" id="btn-submit-biz">Añadir Negocio</button>
             </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REGISTRAR INFORME SEMANAL -->
+  <div id="weekly-report-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📋 REGISTRAR INFORME SEMANAL</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('weekly-report-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="report-form">
+          <div class="form-grid">
+            <div class="form-group"><label for="rep-business">Local Comercial *</label><select id="rep-business" required></select></div>
+            <div class="form-group"><label for="rep-stock">¿Tiene Stock? *</label><select id="rep-stock" required></select></div>
+            <div class="form-group"><label for="rep-activity">Actividad del Local *</label><select id="rep-activity" required></select></div>
+            <div class="form-group"><label for="rep-sanction">Sanción (Warn)</label><select id="rep-sanction"></select></div>
+          </div>
+          <div class="form-group">
+            <label for="rep-obs">Observaciones</label>
+            <textarea id="rep-obs" rows="3" placeholder="Detalles de la actividad IC/OOC y estado del stock..."></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn" onclick="closeModal('weekly-report-modal')">Cancelar</button>
+            <button type="submit" class="btn btn-white">💾 Guardar Informe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DIFUSIÓN GLOBAL -->
+  <div id="broadcast-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>📢 DIFUSIÓN GLOBAL POR BOT</h3>
+        <button class="btn btn-sm" type="button" onclick="closeModal('broadcast-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="broadcast-form">
+          <div class="form-group">
+            <label for="bc-title">TÍTULO DEL COMUNICADO *</label>
+            <input type="text" id="bc-title" placeholder="Ej. Aviso General a Negocios" required />
+          </div>
+          <div class="form-group">
+            <label for="bc-message">MENSAJE *</label>
+            <textarea id="bc-message" rows="4" placeholder="Este mensaje se enviará por el bot a los canales de avisos de las categorías configuradas..." required></textarea>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn" onclick="closeModal('broadcast-modal')">Cancelar</button>
+            <button type="submit" class="btn btn-white">📨 Enviar Difusión</button>
           </div>
         </form>
       </div>
@@ -1431,38 +1658,19 @@
       <div class="modal-body">
         <input type="hidden" id="rs-biz-id" />
         <div class="form-grid">
-          <div class="form-group">
-            <label for="rs-owner-name">👑 Nombre del Jefe</label>
-            <input type="text" id="rs-owner-name" />
-          </div>
-          <div class="form-group">
-            <label for="rs-owner-discord">👑 ID Discord del Jefe</label>
-            <input type="text" id="rs-owner-discord" />
-          </div>
-          <div class="form-group">
-            <label for="rs-boss-role">ID Rol del Negocio (Jefe/Sub-jefe)</label>
-            <input type="text" id="rs-boss-role" />
-          </div>
-          <div class="form-group">
-            <label for="rs-category-id">ID Categoría Discord</label>
-            <input type="text" id="rs-category-id" />
-          </div>
+          <div class="form-group"><label for="rs-owner-name">👑 Nombre del Jefe</label><input type="text" id="rs-owner-name" /></div>
+          <div class="form-group"><label for="rs-owner-discord">👑 ID Discord del Jefe</label><input type="text" id="rs-owner-discord" /></div>
+          <div class="form-group"><label for="rs-boss-role">ID Rol del Negocio (Jefe/Sub-jefe)</label><input type="text" id="rs-boss-role" /></div>
+          <div class="form-group"><label for="rs-category-id">ID Categoría Discord</label><input type="text" id="rs-category-id" /></div>
         </div>
-
-        <div class="form-group">
-          <label for="rs-worker-role">ID Rol de Trabajador (opcional)</label>
-          <input type="text" id="rs-worker-role" />
-        </div>
+        <div class="form-group"><label for="rs-worker-role">ID Rol de Trabajador (opcional)</label><input type="text" id="rs-worker-role" /></div>
 
         <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
           <label style="font-size:0.78rem; font-weight:700; text-transform:uppercase; display:block; margin-bottom:8px;">👷 Equipo / Trabajadores (IDs Discord)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <input type="text" id="rs-new-worker-id" placeholder="ID Discord" style="flex:1; min-width:160px;" />
             <input type="text" id="rs-new-worker-name" placeholder="Nombre" style="flex:1; min-width:130px;" />
-            <select id="rs-new-worker-role" style="width:140px;">
-              <option value="Empleado">Empleado</option>
-              <option value="Sub-usuario">Sub-usuario</option>
-            </select>
+            <select id="rs-new-worker-role" style="width:140px;"><option value="Empleado">Empleado</option><option value="Sub-usuario">Sub-usuario</option></select>
             <button id="btn-add-worker" class="btn btn-white" type="button">＋ Añadir</button>
           </div>
           <div id="rs-workers-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
@@ -1486,30 +1694,18 @@
       <div class="modal-body">
         <form id="role-catalog-form" style="margin-bottom:16px;">
           <div class="form-grid">
-            <div class="form-group">
-              <label for="rc-label">Nombre del Rol *</label>
-              <input type="text" id="rc-label" placeholder="Ej. Jefe Autoexotic" required />
-            </div>
-            <div class="form-group">
-              <label for="rc-id">ID del Rol *</label>
-              <input type="text" id="rc-id" placeholder="ID numérica" required />
-            </div>
+            <div class="form-group"><label for="rc-label">Nombre del Rol *</label><input type="text" id="rc-label" placeholder="Ej. Jefe Autoexotic" required /></div>
+            <div class="form-group"><label for="rc-id">ID del Rol *</label><input type="text" id="rc-id" placeholder="ID numérica" required /></div>
             <div class="form-group">
               <label for="rc-cat">Tipo</label>
-              <select id="rc-cat">
-                <option value="jefe">Rol de Jefe</option>
-                <option value="trabajador">Rol de Trabajador</option>
-                <option value="general">General</option>
-              </select>
+              <select id="rc-cat"><option value="jefe">Rol de Jefe</option><option value="trabajador">Rol de Trabajador</option><option value="general">General</option></select>
             </div>
           </div>
           <button type="submit" class="btn btn-white btn-sm">＋ Guardar ID</button>
         </form>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Nombre</th><th>ID</th><th>Tipo</th><th>Acción</th></tr>
-            </thead>
+            <thead><tr><th>Nombre</th><th>ID</th><th>Tipo</th><th>Acción</th></tr></thead>
             <tbody id="roles-catalog-tbody"></tbody>
           </table>
         </div>
@@ -1522,6 +1718,12 @@
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
+
+    const LOG_CHANNEL_KEYS = [
+      'negocio_creado', 'negocio_entregado', 'negocio_editado', 'negocio_renovado',
+      'negocio_liberado', 'negocio_expirado', 'jefe_anadido', 'jefe_retirado',
+      'subusuario_anadido', 'subusuario_retirado', 'subjefe_ascendido', 'subjefe_degradado'
+    ];
 
     let token = localStorage.getItem('negocios_token') || null;
     let currentUser = null;
@@ -1541,7 +1743,14 @@
     let eventFilter = 'todos';
     let modalWorkers = [];
     let formSubBosses = [];
+    let assignPage = 1;
+    const ASSIGN_PAGE_SIZE = 10;
 
+    // Comunicados & Canales de Logs (vacíos por defecto)
+    let bannerState = { type: 'info', title: '', message: '', active: false };
+    let logChannels = Object.fromEntries(LOG_CHANNEL_KEYS.map((k) => [k, '']));
+
+    // Portal negocio
     let bpOverview = null;
     let bpItems = [];
     let bpSales = [];
@@ -1589,7 +1798,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.add('hidden'), 4200);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 4300);
     }
 
     function escapeHtml(str) {
@@ -1630,6 +1839,10 @@
     };
 
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+    window.toggleCardBody = (bodyId, btn) => {
+      const hidden = document.getElementById(bodyId).classList.toggle('hidden');
+      if (btn) btn.textContent = hidden ? '⌄' : '⌃';
+    };
 
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
       bg.addEventListener('click', (e) => {
@@ -1642,7 +1855,7 @@
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch(url, { ...options, headers });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Error en la petición');
+      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
       return data;
     }
 
@@ -1677,6 +1890,8 @@
       fill('rep-activity', config.activityOptions);
       fill('rep-sanction', config.sanctionOptions);
 
+      await loadBannerState();
+
       if (token) {
         await refreshAuthAndRoute(true);
       } else {
@@ -1695,13 +1910,11 @@
           renderPendingScreen();
           return;
         }
-
         if (autoEnterSingle && totalOptions === 1) {
           if (destinations.canAccessAdmin) enterAdminPortal();
           else enterBusinessPortal(destinations.businesses[0].id);
           return;
         }
-
         openSelector();
       } catch {
         logout();
@@ -1766,8 +1979,7 @@
               </div>
             </div>
             <span class="dest-arrow">›</span>
-          </button>
-        `);
+          </button>`);
       }
 
       for (const b of destinations.businesses) {
@@ -1781,34 +1993,194 @@
               </div>
             </div>
             <span class="dest-arrow">›</span>
-          </button>
-        `);
+          </button>`);
       }
 
-      if (cards.length === 0) {
-        renderPendingScreen();
-        return;
-      }
-
+      if (cards.length === 0) { renderPendingScreen(); return; }
       document.getElementById('selector-cards').innerHTML = cards.join('');
     };
 
+    // ========================
+    // COMUNICADOS & CANALES DE LOGS
+    // ========================
+
+    async function loadBannerState() {
+      try {
+        const res = await api('/api/settings/banner');
+        bannerState = {
+          type: res.type || 'info',
+          title: res.title || '',
+          message: res.message || '',
+          active: Boolean(res.active)
+        };
+      } catch {
+        try {
+          const saved = JSON.parse(localStorage.getItem('origen_banner_cache') || 'null');
+          if (saved) bannerState = saved;
+        } catch {}
+      }
+      renderBannerEditor();
+      renderLivePortalBanner();
+    }
+
+    function renderBannerEditor() {
+      const pill = document.getElementById('comm-live-pill');
+      if (bannerState.active && (bannerState.title || bannerState.message)) {
+        pill.className = 'pill pill-green';
+        pill.textContent = 'EN VIVO';
+      } else {
+        pill.className = 'pill pill-gray';
+        pill.textContent = 'INACTIVO';
+      }
+
+      document.getElementById('comm-title').value = bannerState.title || '';
+      document.getElementById('comm-message').value = bannerState.message || '';
+      setBannerTypeUI(bannerState.type || 'info');
+      updateBannerPreview();
+    }
+
+    function setBannerTypeUI(type) {
+      bannerState.type = ['info', 'aviso', 'alerta', 'exito'].includes(type) ? type : 'info';
+      document.querySelectorAll('#banner-type-selector .type-chip').forEach((btn) => {
+        btn.className = 'type-chip';
+        if (btn.dataset.btype === bannerState.type) {
+          btn.classList.add(`active-${bannerState.type}`);
+        }
+      });
+      updateBannerPreview();
+    }
+
+    function updateBannerPreview() {
+      const title = (document.getElementById('comm-title').value || '').trim();
+      const msg = (document.getElementById('comm-message').value || '').trim();
+      const prev = document.getElementById('comm-preview');
+      prev.className = `portal-banner ${bannerState.type}`;
+      document.getElementById('comm-prev-title').textContent = title || 'SIN TÍTULO';
+      document.getElementById('comm-prev-msg').textContent = msg || 'Escribe un mensaje para previsualizar el banner.';
+    }
+
+    document.querySelectorAll('#banner-type-selector .type-chip').forEach((btn) => {
+      btn.addEventListener('click', () => setBannerTypeUI(btn.dataset.btype));
+    });
+    document.getElementById('comm-title').addEventListener('input', updateBannerPreview);
+    document.getElementById('comm-message').addEventListener('input', updateBannerPreview);
+
+    function renderLivePortalBanner() {
+      const el = document.getElementById('bp-live-banner');
+      if (!el) return;
+      if (bannerState.active && (bannerState.title || bannerState.message)) {
+        el.className = `portal-banner ${bannerState.type || 'info'}`;
+        document.getElementById('bp-banner-title').textContent = bannerState.title || 'COMUNICADO';
+        document.getElementById('bp-banner-msg').textContent = bannerState.message || '';
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    window.saveBannerSettings = async (forceActive) => {
+      const payload = {
+        type: bannerState.type,
+        title: document.getElementById('comm-title').value.trim(),
+        message: document.getElementById('comm-message').value.trim(),
+        active: forceActive === null ? bannerState.active : Boolean(forceActive)
+      };
+
+      if (payload.active && !payload.title && !payload.message) {
+        return showToast('Escribe un título o mensaje antes de publicar el banner.');
+      }
+
+      bannerState = payload;
+      localStorage.setItem('origen_banner_cache', JSON.stringify(bannerState));
+      renderBannerEditor();
+      renderLivePortalBanner();
+
+      try {
+        const res = await api('/api/settings/banner', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast(res.message || (payload.active ? '✅ Banner publicado en los portales.' : 'Banner actualizado.'));
+      } catch {
+        showToast('Banner guardado en vista local. Actualiza server.js para sincronizarlo en Turso.');
+      }
+    };
+
+    window.openBroadcastModal = () => {
+      document.getElementById('broadcast-form').reset();
+      document.getElementById('broadcast-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('broadcast-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('/api/settings/broadcast', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('bc-title').value.trim(),
+            message: document.getElementById('bc-message').value.trim()
+          })
+        });
+        closeModal('broadcast-modal');
+        showToast(res.message || '📢 Difusión enviada.');
+      } catch (err) {
+        showToast(`No se pudo enviar la difusión: ${err.message}`);
+      }
+    });
+
+    async function loadLogChannels() {
+      if (!isPrincipal()) return;
+      try {
+        const res = await api('/api/settings/log-channels');
+        for (const key of LOG_CHANNEL_KEYS) {
+          logChannels[key] = String(res[key] || '').replace(/\D/g, '');
+        }
+      } catch {
+        try {
+          const saved = JSON.parse(localStorage.getItem('origen_log_channels_cache') || '{}');
+          for (const key of LOG_CHANNEL_KEYS) {
+            logChannels[key] = String(saved[key] || '').replace(/\D/g, '');
+          }
+        } catch {}
+      }
+      for (const key of LOG_CHANNEL_KEYS) {
+        const inp = document.getElementById(`log-ch-${key}`);
+        if (inp) inp.value = logChannels[key] || '';
+      }
+    }
+
+    document.getElementById('log-channels-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {};
+      for (const key of LOG_CHANNEL_KEYS) {
+        const inp = document.getElementById(`log-ch-${key}`);
+        payload[key] = inp ? inp.value.replace(/\D/g, '') : '';
+        if (inp) inp.value = payload[key];
+      }
+      logChannels = payload;
+      localStorage.setItem('origen_log_channels_cache', JSON.stringify(payload));
+
+      try {
+        const res = await api('/api/settings/log-channels', { method: 'PUT', body: JSON.stringify(payload) });
+        showToast(res.message || '✅ Canales de logs guardados.');
+      } catch {
+        showToast('Canales guardados en navegador. Actualiza server.js para que el bot los use en Discord.');
+      }
+    });
+
+    // ========================
     // PORTAL ADMINISTRACIÓN
+    // ========================
+
     window.enterAdminPortal = () => {
       activePortal = 'admin';
       activeBizId = null;
       showOnlyScreen('screen-admin');
 
-      const roleLabels = {
-        owner: 'Propietario',
-        principal: 'Encargado Principal',
-        encargado: 'Encargado Negocios',
-        visual: 'Solo Visual'
-      };
+      const roleLabels = { owner: 'PROPIETARIO', principal: 'PRINCIPAL', encargado: 'ENCARGADO', visual: 'SOLO VISUAL' };
       document.getElementById('admin-sb-name').textContent = currentUser.name;
       document.getElementById('admin-sb-role').textContent = roleLabels[currentUser.role] || currentUser.role;
       document.getElementById('admin-crumb-user').textContent = currentUser.name;
       document.getElementById('admin-hero-name').textContent = currentUser.name;
+      const myBizCount = (destinations.businesses || []).length;
+      document.getElementById('admin-sb-bizcount').textContent = `${myBizCount} negocio${myBizCount === 1 ? '' : 's'}`;
 
       const av = document.getElementById('admin-sb-avatar');
       if (currentUser.avatar_url) { av.src = currentUser.avatar_url; av.classList.remove('hidden'); }
@@ -1821,20 +2193,21 @@
       document.getElementById('atab-inicio').classList.toggle('hidden', isEnc);
       document.getElementById('atab-calendario').classList.toggle('hidden', isEnc);
       document.getElementById('atab-eventos').classList.toggle('hidden', isEnc);
+      document.getElementById('sb-admin-section-title').classList.toggle('hidden', !prin);
+      document.getElementById('atab-comunicados').classList.toggle('hidden', !prin);
       document.getElementById('atab-accesos').classList.toggle('hidden', !prin);
       document.getElementById('atab-auditoria').classList.toggle('hidden', !prin);
 
       document.getElementById('biz-principal-btns').classList.toggle('hidden', !prin);
-      document.getElementById('report-form-card').classList.toggle('hidden', isVis);
-      document.getElementById('my-assigned-box').classList.toggle('hidden', !isEnc);
-      document.getElementById('th-rep-actions').classList.toggle('hidden', !prin);
+      document.getElementById('ops-assign-card').classList.toggle('hidden', !prin);
+      document.getElementById('btn-open-report-modal').classList.toggle('hidden', isVis);
       document.getElementById('th-ev-actions').classList.toggle('hidden', !prin);
 
       document.getElementById('admin-hero-actions').innerHTML = prin
         ? `<button class="btn btn-white" type="button" onclick="openBusinessModal()">⊕ Añadir Negocio</button>`
         : '';
 
-      switchAdminView(isEnc ? 'negocios' : 'inicio');
+      switchAdminView(isEnc ? 'informes' : 'inicio');
       loadAdminAll();
     };
 
@@ -1855,6 +2228,8 @@
         loadRolesCatalog(),
         loadReports(),
         loadAdminEvents(),
+        loadBannerState(),
+        isPrincipal() ? loadLogChannels() : Promise.resolve(),
         isPrincipal() ? loadEncargados() : Promise.resolve(),
         isPrincipal() ? loadUsers() : Promise.resolve(),
         isPrincipal() ? loadAudit() : Promise.resolve()
@@ -1867,6 +2242,7 @@
         renderAdminDashboard();
         renderAdminBusinessesTable();
         renderReportBusinessSelect();
+        renderOpsSection();
         renderCalendar();
       } catch (err) { showToast(err.message); }
     }
@@ -1981,11 +2357,9 @@
                <button class="btn btn-sm" title="Editar" onclick="openBusinessModal(${b.id})">✏️</button>
                <button class="btn btn-red btn-sm" title="Eliminar" onclick="deleteBusiness(${b.id})">🗑️</button>
              </div>`
-          : b.status !== 'Disponible' && (b.owner_discord_id === currentUser.discord_id || (b.sub_bosses || []).includes(currentUser.discord_id))
-            ? `<button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 Abrir Panel</button>`
-            : currentUser.role === 'encargado'
-              ? `<button class="btn btn-white btn-sm" onclick="goReportFor(${b.id})">📝 Informe</button>`
-              : '<span class="muted">Solo visual</span>';
+          : currentUser.role === 'encargado'
+            ? `<button class="btn btn-white btn-sm" onclick="openWeeklyReportModal(${b.id})">📝 Informe</button>`
+            : '<span class="muted">Solo visual</span>';
 
         return `
           <tr>
@@ -2047,7 +2421,7 @@
 
     window.liberateBusiness = async (id) => {
       const biz = businesses.find((b) => b.id === id);
-      if (!confirm(`¿Liberar "${biz ? biz.name : 'este negocio'}"? Quedará Disponible, se quitarán los roles de jefe/sub-jefes y el bot reiniciará los canales de su categoría.`)) return;
+      if (!confirm(`¿Liberar "${biz ? biz.name : 'este negocio'}"? Se quitarán los roles de jefe/sub-jefes y el bot reiniciará los canales de su categoría.`)) return;
       try {
         const res = await api(`/api/businesses/${id}/liberate`, { method: 'POST' });
         showBotFeedback(res.message, res.discordSync);
@@ -2056,7 +2430,7 @@
 
     window.deleteBusiness = async (id) => {
       const biz = businesses.find((b) => b.id === id);
-      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" definitivamente junto con su panel, ventas y eventos?`)) return;
+      if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" definitivamente?`)) return;
       try {
         const res = await api(`/api/businesses/${id}`, { method: 'DELETE' });
         closeModal('biz-modal');
@@ -2065,13 +2439,22 @@
       } catch (err) { showToast(err.message); }
     };
 
-    // MODAL CREAR / EDITAR NEGOCIO FIVEM
+    // ========================
+    // MODAL CREAR / EDITAR NEGOCIO (PIDE ROL DEL NEGOCIO AL PONER ID DEL JEFE)
+    // ========================
+
     async function loadEncargados() {
       try {
         encargadosList = await api('/api/encargados');
-        document.getElementById('biz-encargado').innerHTML =
-          '<option value="">— Sin asignar —</option>' +
+        const opts = '<option value="">— Sin asignar —</option>' +
           encargadosList.map((u) => `<option value="${u.id}">${escapeHtml(u.name)} (${u.role})</option>`).join('');
+        document.getElementById('biz-encargado').innerHTML = opts;
+
+        const filterSel = document.getElementById('assign-filter-enc');
+        filterSel.innerHTML = '<option value="">Todos los Encargados</option><option value="none">Sin asignar</option>' +
+          encargadosList.map((u) => `<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('');
+
+        renderOpsAssignTable();
       } catch {}
     }
 
@@ -2082,7 +2465,17 @@
     }
 
     document.getElementById('biz-role-catalog-pick').addEventListener('change', (e) => {
-      if (e.target.value) document.getElementById('biz-discord-role').value = e.target.value;
+      if (e.target.value) {
+        document.getElementById('biz-discord-role').value = e.target.value;
+        document.getElementById('biz-discord-role-adv').value = e.target.value;
+      }
+    });
+
+    document.getElementById('biz-discord-role').addEventListener('input', (e) => {
+      document.getElementById('biz-discord-role-adv').value = e.target.value;
+    });
+    document.getElementById('biz-discord-role-adv').addEventListener('input', (e) => {
+      document.getElementById('biz-discord-role').value = e.target.value;
     });
 
     window.toggleAdvSection = () => {
@@ -2092,31 +2485,31 @@
       chev.textContent = hidden ? '⌄' : '⌃';
     };
 
-    function syncPortalSwitchWarning() {
-      const active = document.getElementById('biz-portal-active').checked;
+    function syncBossRoleAndPortalUI() {
       const dId = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
+      const hasBossId = dId.length >= 15;
+
+      // Mostrar el recuadro de rol del negocio automáticamente en cuanto se pone ID de jefe
+      document.getElementById('biz-auto-boss-role-box').classList.toggle('hidden', !hasBossId);
+      document.getElementById('biz-role-adv-fallback').classList.toggle('hidden', hasBossId);
+
+      const active = document.getElementById('biz-portal-active').checked;
       document.getElementById('biz-portal-discord-preview').textContent = dId || 'sin discord';
       document.getElementById('biz-portal-warn').classList.toggle('hidden', !(active && !dId));
     }
 
-    document.getElementById('biz-portal-active').addEventListener('change', syncPortalSwitchWarning);
+    document.getElementById('biz-portal-active').addEventListener('change', syncBossRoleAndPortalUI);
     document.getElementById('biz-owner-discord').addEventListener('input', () => {
       const dId = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
       const portalSwitch = document.getElementById('biz-portal-active');
-      if (dId.length >= 15 && !portalSwitch.checked) {
-        portalSwitch.checked = true;
-      } else if (!dId && portalSwitch.checked) {
-        portalSwitch.checked = false;
-      }
-      syncPortalSwitchWarning();
+      if (dId.length >= 15 && !portalSwitch.checked) portalSwitch.checked = true;
+      else if (!dId && portalSwitch.checked) portalSwitch.checked = false;
+      syncBossRoleAndPortalUI();
     });
 
     function renderFormSubBosses() {
       const box = document.getElementById('biz-subboss-list');
-      if (!formSubBosses.length) {
-        box.innerHTML = '';
-        return;
-      }
+      if (!formSubBosses.length) { box.innerHTML = ''; return; }
       box.innerHTML = formSubBosses.map((id, idx) => `
         <div class="cart-row">
           <span class="discord-copy" onclick="copyText('${escapeHtml(id)}')">${escapeHtml(id)}</span>
@@ -2124,10 +2517,7 @@
         </div>`).join('');
     }
 
-    window.removeFormSubBoss = (idx) => {
-      formSubBosses.splice(idx, 1);
-      renderFormSubBosses();
-    };
+    window.removeFormSubBoss = (idx) => { formSubBosses.splice(idx, 1); renderFormSubBosses(); };
 
     document.getElementById('btn-add-subboss').addEventListener('click', () => {
       const inp = document.getElementById('biz-subboss-input');
@@ -2170,6 +2560,7 @@
         document.getElementById('biz-portal-active').checked = Boolean(b.owner_discord_id) && Number(b.portal_active) === 1;
         document.getElementById('biz-type').value = b.business_type || 'Sin categoría';
         document.getElementById('biz-discord-role').value = b.discord_role_id || '';
+        document.getElementById('biz-discord-role-adv').value = b.discord_role_id || '';
         document.getElementById('biz-category-id').value = b.category_id || '';
         document.getElementById('biz-encargado').value = b.encargado_user_id || '';
         formSubBosses = [...(b.sub_bosses || [])];
@@ -2184,7 +2575,7 @@
       }
 
       renderFormSubBosses();
-      syncPortalSwitchWarning();
+      syncBossRoleAndPortalUI();
       document.getElementById('biz-modal').classList.remove('hidden');
     };
 
@@ -2192,14 +2583,18 @@
       e.preventDefault();
       const id = document.getElementById('biz-id').value;
       const pendingSub = document.getElementById('biz-subboss-input').value.replace(/\D/g, '');
-      if (pendingSub && !formSubBosses.includes(pendingSub)) {
-        formSubBosses.push(pendingSub);
-      }
+      if (pendingSub && !formSubBosses.includes(pendingSub)) formSubBosses.push(pendingSub);
 
       const ownerDiscord = document.getElementById('biz-owner-discord').value.replace(/\D/g, '');
       const portalActive = document.getElementById('biz-portal-active').checked;
+      const bizRoleId = (document.getElementById('biz-discord-role').value || document.getElementById('biz-discord-role-adv').value || '').replace(/\D/g, '');
+
       if (portalActive && !ownerDiscord) {
         return showToast('Para activar el portal del propietario, ingresa un ID numérico en Discord (OOC).');
+      }
+      if (ownerDiscord.length >= 15 && !bizRoleId) {
+        document.getElementById('biz-discord-role').focus();
+        return showToast('Ingresa el ID del Rol del Negocio para asignarle ambos roles automáticamente al jefe.');
       }
 
       const payload = {
@@ -2212,7 +2607,7 @@
         notes: document.getElementById('biz-notes').value.trim(),
         portal_active: portalActive,
         business_type: document.getElementById('biz-type').value,
-        discord_role_id: document.getElementById('biz-discord-role').value.trim(),
+        discord_role_id: bizRoleId,
         category_id: document.getElementById('biz-category-id').value.trim(),
         encargado_user_id: document.getElementById('biz-encargado').value || null,
         sub_bosses: formSubBosses
@@ -2378,54 +2773,217 @@
     document.getElementById('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
     document.getElementById('cal-today').addEventListener('click', () => { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCalendar(); });
 
-    // INFORMES SEMANALES
-    function renderReportBusinessSelect() {
-      document.getElementById('rep-business').innerHTML = businesses.length
-        ? businesses.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.status)})</option>`).join('')
-        : '<option value="">Sin locales asignados</option>';
+    // ========================
+    // MANDO DE OPERACIONES (INFORMES UNIFICADOS + ASIGNACIÓN)
+    // ========================
 
-      if (currentUser && currentUser.role === 'encargado') {
-        document.getElementById('my-assigned-list').innerHTML = businesses.length
-          ? businesses.map((b) => `<span class="pill pill-gray">🏪 ${escapeHtml(b.name)} · ${escapeHtml(b.status)}</span>`).join('')
-          : '<span class="muted">No tienes locales asignados todavía.</span>';
-      }
+    function getWeekBounds(dateInput) {
+      const d = new Date(dateInput && dateInput.includes('T') ? dateInput : String(dateInput || '').replace(' ', 'T') + 'Z');
+      const ref = isNaN(d.getTime()) ? new Date() : d;
+      const day = ref.getDay();
+      const diffMon = day === 0 ? -6 : 1 - day;
+      const mon = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + diffMon);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const f = (dt) => `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+      return { key: mon.toISOString().slice(0, 10), label: `Semana: Lunes ${f(mon)} al Domingo ${f(sun)}` };
     }
 
-    window.goReportFor = (id) => {
-      switchAdminView('informes');
-      document.getElementById('rep-business').value = String(id);
+    function renderOpsSection() {
+      renderOpsAssignTable();
+      renderMyAssignedCards();
+      renderUnifiedReports();
+    }
+
+    function renderOpsAssignTable() {
+      if (!isPrincipal()) return;
+      const q = (document.getElementById('assign-search').value || '').trim().toLowerCase();
+      const fEnc = document.getElementById('assign-filter-enc').value;
+
+      const filtered = businesses.filter((b) => {
+        if (fEnc === 'none' && b.encargado_user_id) return false;
+        if (fEnc && fEnc !== 'none' && String(b.encargado_user_id || '') !== fEnc) return false;
+        if (q && !`${b.name} ${b.owner_name}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ASSIGN_PAGE_SIZE));
+      if (assignPage > totalPages) assignPage = totalPages;
+      const start = (assignPage - 1) * ASSIGN_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + ASSIGN_PAGE_SIZE);
+
+      document.getElementById('assign-page-info').textContent =
+        filtered.length ? `Mostrando ${start + 1}–${Math.min(start + ASSIGN_PAGE_SIZE, filtered.length)} de ${filtered.length} locales` : 'Mostrando 0 de 0 locales';
+      document.getElementById('assign-page-num').textContent = `${assignPage} / ${totalPages}`;
+
+      const tbody = document.getElementById('ops-assign-tbody');
+      if (!pageItems.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="empty-cell">No se encontraron locales.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map((b) => `
+        <tr>
+          <td><strong>🏪 ${escapeHtml(b.name)}</strong></td>
+          <td>${b.owner_name ? escapeHtml(b.owner_name) : '<span class="muted">—</span>'}</td>
+          <td style="max-width:250px;">
+            <select onchange="quickAssignEncargado(${b.id}, this.value)">
+              <option value="">-- Sin asignar --</option>
+              ${encargadosList.map((u) => `<option value="${u.id}" ${Number(b.encargado_user_id) === Number(u.id) ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('')}
+            </select>
+          </td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('assign-search').addEventListener('input', () => { assignPage = 1; renderOpsAssignTable(); });
+    document.getElementById('assign-filter-enc').addEventListener('change', () => { assignPage = 1; renderOpsAssignTable(); });
+    document.getElementById('assign-prev').addEventListener('click', () => { if (assignPage > 1) { assignPage--; renderOpsAssignTable(); } });
+    document.getElementById('assign-next').addEventListener('click', () => { assignPage++; renderOpsAssignTable(); });
+
+    window.quickAssignEncargado = async (bizId, encUserId) => {
+      const b = businesses.find((x) => x.id === bizId);
+      if (!b) return;
+      try {
+        await api(`/api/businesses/${bizId}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            name: b.name,
+            encargado_user_id: encUserId ? Number(encUserId) : null
+          })
+        });
+        showToast(`Encargado actualizado en "${b.name}".`);
+        await loadBusinesses();
+      } catch (err) { showToast(err.message); }
+    };
+
+    function renderMyAssignedCards() {
+      const myBiz = currentUser ? businesses.filter((b) => Number(b.encargado_user_id) === Number(currentUser.id)) : [];
+      document.getElementById('my-assigned-count').textContent = myBiz.length;
+
+      const curWeekKey = getWeekBounds(new Date().toISOString()).key;
+      const reportedThisWeek = new Set(
+        reportsList.filter((r) => getWeekBounds(r.created_at).key === curWeekKey).map((r) => Number(r.business_id))
+      );
+
+      const box = document.getElementById('my-assigned-cards');
+      if (!myBiz.length) {
+        box.innerHTML = '<div class="muted" style="grid-column:1/-1;">No tienes locales asignados específicamente a tu cargo esta semana.</div>';
+        return;
+      }
+
+      box.innerHTML = myBiz.map((b) => {
+        const done = reportedThisWeek.has(Number(b.id));
+        return `
+          <div class="assigned-mini-card">
+            <div>
+              <strong style="font-size:0.9rem;">${escapeHtml(b.name)}</strong>
+              <div class="muted" style="font-size:0.75rem;">Dueño: ${escapeHtml(b.owner_name || 'Disponible')}</div>
+            </div>
+            ${done
+              ? '<span class="pill pill-green">REPORTADO</span>'
+              : `<button class="btn btn-sm" type="button" onclick="openWeeklyReportModal(${b.id})">Reportar</button>`}
+          </div>`;
+      }).join('');
+    }
+
+    function renderReportBusinessSelect() {
+      const list = currentUser && currentUser.role === 'encargado'
+        ? businesses.filter((b) => Number(b.encargado_user_id) === Number(currentUser.id))
+        : businesses;
+      document.getElementById('rep-business').innerHTML = list.length
+        ? list.map((b) => `<option value="${b.id}">${escapeHtml(b.name)} (${escapeHtml(b.status)})</option>`).join('')
+        : '<option value="">Sin locales disponibles</option>';
+    }
+
+    window.openWeeklyReportModal = (bizId = null) => {
+      renderReportBusinessSelect();
+      document.getElementById('rep-obs').value = '';
+      if (bizId) document.getElementById('rep-business').value = String(bizId);
+      document.getElementById('weekly-report-modal').classList.remove('hidden');
     };
 
     async function loadReports() {
       try {
         reportsList = await api('/api/reports');
-        renderReportsTable();
+        renderOpsSection();
       } catch {}
     }
 
-    function renderReportsTable() {
+    function renderUnifiedReports() {
       const q = (document.getElementById('rep-search').value || '').trim().toLowerCase();
       const filtered = reportsList.filter((r) => !q || `${r.business_name} ${r.author_name} ${r.sanction} ${r.observations}`.toLowerCase().includes(q));
-      const prin = isPrincipal();
-      const tbody = document.getElementById('reports-tbody');
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="${prin ? 8 : 7}" class="empty-cell">No hay informes registrados.</td></tr>`;
+
+      // Agrupar por autor + semana
+      const groupsMap = new Map();
+      for (const r of filtered) {
+        const wk = getWeekBounds(r.created_at);
+        const gKey = `${r.author_discord_id || r.author_name}__${wk.key}`;
+        if (!groupsMap.has(gKey)) {
+          groupsMap.set(gKey, {
+            key: gKey,
+            author_name: r.author_name,
+            weekLabel: wk.label,
+            latestAt: r.created_at,
+            items: []
+          });
+        }
+        groupsMap.get(gKey).items.push(r);
+      }
+
+      const batches = Array.from(groupsMap.values());
+      document.getElementById('ops-stat-total').textContent = businesses.length;
+      document.getElementById('ops-stat-batches').textContent = batches.length;
+      document.getElementById('ops-stat-reported').textContent = reportsList.length;
+      document.getElementById('rep-batches-count').textContent = batches.length;
+
+      const box = document.getElementById('reports-unified-list');
+      if (!batches.length) {
+        box.innerHTML = '<div class="empty-cell">No hay informes semanales registrados todavía.</div>';
         return;
       }
-      tbody.innerHTML = filtered.map((r) => `
-        <tr>
-          <td style="white-space:nowrap;">${fmtDateTime(r.created_at)}</td>
-          <td><strong>${escapeHtml(r.business_name)}</strong></td>
-          <td>${escapeHtml(r.author_name)}</td>
-          <td>${r.has_stock === 'Sí' ? '<span class="pill pill-green">SÍ</span>' : '<span class="pill pill-red">NO</span>'}</td>
-          <td>${r.activity === 'Sí' ? '<span class="pill pill-green">SÍ</span>' : r.activity === 'No' ? '<span class="pill pill-yellow">NO</span>' : '<span class="pill pill-red">NULA</span>'}</td>
-          <td>${r.sanction === 'Ninguna' ? '<span class="muted">Ninguna</span>' : `<span class="pill pill-red">${escapeHtml(r.sanction)}</span>`}</td>
-          <td style="max-width:260px; white-space:pre-wrap; font-size:0.82rem;">${escapeHtml(r.observations || '—')}</td>
-          ${prin ? `<td><button class="btn btn-red btn-sm" onclick="deleteReport(${r.id})">🗑️</button></td>` : ''}
-        </tr>`).join('');
+
+      const prin = isPrincipal();
+      box.innerHTML = batches.map((batch) => {
+        const idsCsv = batch.items.map((x) => x.id).join(',');
+        return `
+          <div class="report-batch-card">
+            <div class="report-batch-head">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="dest-icon" style="width:36px; height:36px; border-radius:50%; font-size:0.95rem;">👤</div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong>Informe por ${escapeHtml(batch.author_name)}</strong>
+                    <span class="pill pill-gray" style="text-transform:none;">${escapeHtml(batch.weekLabel)}</span>
+                  </div>
+                  <div class="muted" style="font-size:0.74rem; margin-top:2px;">Registrado el ${fmtDateTime(batch.latestAt)}</div>
+                </div>
+              </div>
+              <div class="action-group">
+                <span class="pill pill-gray">${batch.items.length} ${batch.items.length === 1 ? 'LOCAL' : 'LOCALES'}</span>
+                ${prin ? `<button class="btn btn-red btn-sm" type="button" onclick="deleteReportBatch('${idsCsv}')">🗑️ ELIMINAR</button>` : ''}
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Local</th><th>Stock</th><th>Actividad</th><th>Sanción (Warn)</th><th>Observaciones</th></tr>
+                </thead>
+                <tbody>
+                  ${batch.items.map((r) => `
+                    <tr>
+                      <td><strong>🏪 ${escapeHtml(r.business_name)}</strong></td>
+                      <td>${r.has_stock === 'Sí' ? '<span class="pill pill-green">✓ CON STOCK</span>' : '<span class="pill pill-red">✕ SIN STOCK</span>'}</td>
+                      <td>${r.activity === 'Sí' ? '<span class="pill pill-green">SÍ</span>' : r.activity === 'No' ? '<span class="pill pill-red">NO</span>' : '<span class="pill pill-red">NULA</span>'}</td>
+                      <td>${r.sanction === 'Ninguna' ? '<span class="muted" style="font-style:italic;">Sin propuesta</span>' : `<span class="pill pill-red">${escapeHtml(r.sanction)}</span>`}</td>
+                      <td style="max-width:340px; white-space:pre-wrap; font-style:italic; color:#d4d4d8;">${r.observations ? `"${escapeHtml(r.observations)}"` : '<span class="muted">—</span>'}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    document.getElementById('rep-search').addEventListener('input', renderReportsTable);
+    document.getElementById('rep-search').addEventListener('input', renderUnifiedReports);
 
     document.getElementById('report-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2442,15 +3000,22 @@
             observations: document.getElementById('rep-obs').value.trim()
           })
         });
-        document.getElementById('rep-obs').value = '';
-        showToast('✅ Informe guardado.');
+        closeModal('weekly-report-modal');
+        showToast('✅ Informe semanal registrado.');
+        await loadReports();
       } catch (err) { showToast(err.message); }
     });
 
-    window.deleteReport = async (id) => {
-      if (!confirm('¿Eliminar este informe?')) return;
-      try { await api(`/api/reports/${id}`, { method: 'DELETE' }); showToast('Informe eliminado.'); }
-      catch (err) { showToast(err.message); }
+    window.deleteReportBatch = async (idsCsv) => {
+      const ids = idsCsv.split(',').map(Number).filter(Boolean);
+      if (!ids.length || !confirm(`¿Eliminar ${ids.length} informe(s) de este lote semanal?`)) return;
+      try {
+        for (const id of ids) {
+          await api(`/api/reports/${id}`, { method: 'DELETE' });
+        }
+        showToast('Lote de informes eliminado.');
+        await loadReports();
+      } catch (err) { showToast(err.message); }
     };
 
     // ADMIN: EVENTOS
@@ -2481,31 +3046,12 @@
       }
       tbody.innerHTML = filtered.map((e) => `
         <tr>
-          <td>
-            <strong>${escapeHtml(e.business_name)}</strong><br/>
-            <span class="muted">Por: ${escapeHtml(e.requester_name)}</span>
-          </td>
-          <td style="max-width:300px;">
-            <strong>${escapeHtml(e.title)}</strong>
-            ${e.description ? `<div class="muted" style="margin-top:3px; white-space:pre-wrap; font-size:0.8rem;">${escapeHtml(e.description)}</div>` : ''}
-          </td>
-          <td style="white-space:nowrap;">
-            <div>📅 ${fmtDate(e.event_date)}</div>
-            <div class="muted">${escapeHtml(e.event_time || '—')} · ${escapeHtml(e.location || 'Sin ubicación')}</div>
-          </td>
+          <td><strong>${escapeHtml(e.business_name)}</strong><br/><span class="muted">Por: ${escapeHtml(e.requester_name)}</span></td>
+          <td style="max-width:300px;"><strong>${escapeHtml(e.title)}</strong>${e.description ? `<div class="muted" style="margin-top:3px; white-space:pre-wrap; font-size:0.8rem;">${escapeHtml(e.description)}</div>` : ''}</td>
+          <td style="white-space:nowrap;"><div>📅 ${fmtDate(e.event_date)}</div><div class="muted">${escapeHtml(e.event_time || '—')} · ${escapeHtml(e.location || 'Sin ubicación')}</div></td>
           <td>${eventStatusPill(e.status)}</td>
-          <td style="max-width:220px; font-size:0.82rem;">
-            ${e.admin_notes ? escapeHtml(e.admin_notes) : '<span class="muted">—</span>'}
-            ${e.reviewed_by ? `<div class="muted" style="font-size:0.72rem; margin-top:2px;">Por: ${escapeHtml(e.reviewed_by)}</div>` : ''}
-          </td>
-          ${prin ? `
-            <td>
-              <div class="action-group">
-                <button class="btn btn-green btn-sm" onclick="reviewEvent(${e.id}, 'Aprobado')">✅ Aprobar</button>
-                <button class="btn btn-red btn-sm" onclick="reviewEvent(${e.id}, 'Rechazado')">✕ Rechazar</button>
-                <button class="btn btn-sm" onclick="deleteAdminEvent(${e.id})">🗑️</button>
-              </div>
-            </td>` : ''}
+          <td style="max-width:220px; font-size:0.82rem;">${e.admin_notes ? escapeHtml(e.admin_notes) : '<span class="muted">—</span>'}${e.reviewed_by ? `<div class="muted" style="font-size:0.72rem; margin-top:2px;">Por: ${escapeHtml(e.reviewed_by)}</div>` : ''}</td>
+          ${prin ? `<td><div class="action-group"><button class="btn btn-green btn-sm" onclick="reviewEvent(${e.id}, 'Aprobado')">✅ Aprobar</button><button class="btn btn-red btn-sm" onclick="reviewEvent(${e.id}, 'Rechazado')">✕ Rechazar</button><button class="btn btn-sm" onclick="deleteAdminEvent(${e.id})">🗑️</button></div></td>` : ''}
         </tr>`).join('');
     }
 
@@ -2568,12 +3114,7 @@
 
           return `
             <tr>
-              <td>
-                <div style="display:flex; align-items:center; gap:9px;">
-                  ${u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" style="width:26px; height:26px; border-radius:50%;" />` : ''}
-                  <strong>${escapeHtml(u.name)}</strong>
-                </div>
-              </td>
+              <td><div style="display:flex; align-items:center; gap:9px;">${u.avatar_url ? `<img src="${escapeHtml(u.avatar_url)}" style="width:26px; height:26px; border-radius:50%;" />` : ''}<strong>${escapeHtml(u.name)}</strong></div></td>
               <td><span class="discord-copy" onclick="copyText('${escapeHtml(u.discord_id)}')">${escapeHtml(u.discord_id)}</span></td>
               <td>${labels[u.role] || escapeHtml(u.role)}</td>
               <td>${actions}</td>
@@ -2634,18 +3175,8 @@
           <tr>
             <td style="white-space:nowrap;">${fmtDateTime(log.created_at)}</td>
             <td><strong>${escapeHtml(log.actor_name)}</strong><br/><span class="discord-copy" onclick="copyText('${escapeHtml(log.actor_discord_id)}')">${escapeHtml(log.actor_discord_id)}</span></td>
-            <td>
-              <span class="pill pill-gray" style="margin-bottom:4px;">#${log.id} · ${escapeHtml(log.action)}</span>
-              <div>${escapeHtml(log.summary)}</div>
-              ${buildDiff(log)}
-            </td>
-            <td>
-              ${log.reverted
-                ? `<span class="pill pill-blue">Revertido (${escapeHtml(log.reverted_by)})</span>`
-                : canRev
-                  ? `<button class="btn btn-yellow btn-sm" onclick="revertAudit(${log.id})">↩ Revertir</button>`
-                  : '<span class="muted">—</span>'}
-            </td>
+            <td><span class="pill pill-gray" style="margin-bottom:4px;">#${log.id} · ${escapeHtml(log.action)}</span><div>${escapeHtml(log.summary)}</div>${buildDiff(log)}</td>
+            <td>${log.reverted ? `<span class="pill pill-blue">Revertido (${escapeHtml(log.reverted_by)})</span>` : canRev ? `<button class="btn btn-yellow btn-sm" onclick="revertAudit(${log.id})">↩ Revertir</button>` : '<span class="muted">—</span>'}</td>
           </tr>`;
       }).join('');
     }
@@ -2660,7 +3191,10 @@
       } catch (err) { showToast(err.message); }
     };
 
+    // ========================
     // PORTAL B: PANEL PROPIO DEL NEGOCIO
+    // ========================
+
     window.enterBusinessPortal = async (businessId) => {
       activePortal = 'business';
       activeBizId = Number(businessId);
@@ -2672,12 +3206,13 @@
       if (currentUser.avatar_url) { av.src = currentUser.avatar_url; av.classList.remove('hidden'); }
       else av.classList.add('hidden');
 
+      renderLivePortalBanner();
       switchBizView('inicio');
       await loadBusinessPanelAll();
     };
 
     function switchBizView(view) {
-      document.querySelectorAll('[data-bview]').forEach((b) => b.classList.toggle('active', b.dataset.bview === view));
+      document.querySelectorAll('[data-bview]').forEach((b) => b.classList.toggle('active-white', b.dataset.bview === view));
       document.querySelectorAll('.bview').forEach((v) => v.classList.add('hidden'));
       document.getElementById(`bview-${view}`).classList.remove('hidden');
     }
@@ -2697,7 +3232,8 @@
           api(`/api/panel/${activeBizId}/items`),
           api(`/api/panel/${activeBizId}/sales`),
           api(`/api/panel/${activeBizId}/events`),
-          api(`/api/panel/${activeBizId}/team`)
+          api(`/api/panel/${activeBizId}/team`),
+          loadBannerState()
         ]);
 
         bpItems = results[0].status === 'fulfilled' ? results[0].value : [];
@@ -2724,7 +3260,6 @@
 
       document.getElementById('bp-sb-bizname').textContent = b.name;
       document.getElementById('bp-sb-role').textContent = bpOverview.access.panelRole;
-
       applyStatusBadge(document.getElementById('bp-sb-status'), b.status);
       applyStatusBadge(document.getElementById('bp-ov-status'), b.status);
 
@@ -2762,15 +3297,9 @@
           <div class="cart-row">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:1.15rem;">${medals[i] || '⭐'}</span>
-              <div>
-                <strong>${escapeHtml(r.seller_name)}</strong>
-                <div class="muted" style="font-size:0.75rem;">${r.orders_count} orden(es) esta semana</div>
-              </div>
+              <div><strong>${escapeHtml(r.seller_name)}</strong><div class="muted" style="font-size:0.75rem;">${r.orders_count} orden(es) esta semana</div></div>
             </div>
-            <div style="text-align:right;">
-              <strong style="color:#34d399;">${fmtMoney(r.total_sales)}</strong>
-              <div style="font-size:0.74rem; color:var(--purple);">Beneficio: ${fmtMoney(r.total_profit)}</div>
-            </div>
+            <div style="text-align:right;"><strong style="color:#34d399;">${fmtMoney(r.total_sales)}</strong><div style="font-size:0.74rem; color:var(--purple);">Beneficio: ${fmtMoney(r.total_profit)}</div></div>
           </div>`).join('') + '</div>';
       }
     }
@@ -2848,15 +3377,8 @@
       } else {
         box.innerHTML = cart.map((c, idx) => `
           <div class="cart-row">
-            <div>
-              <strong style="font-size:0.86rem;">${escapeHtml(c.name)}</strong>
-              <div class="muted" style="font-size:0.74rem;">${fmtMoney(c.sell_price)} c/u · Sub: ${fmtMoney(c.sell_price * c.qty)}</div>
-            </div>
-            <div class="qty-box">
-              <button class="qty-btn" type="button" onclick="changeCartQty(${idx}, -1)">−</button>
-              <strong style="min-width:22px; text-align:center;">${c.qty}</strong>
-              <button class="qty-btn" type="button" onclick="changeCartQty(${idx}, 1)">＋</button>
-            </div>
+            <div><strong style="font-size:0.86rem;">${escapeHtml(c.name)}</strong><div class="muted" style="font-size:0.74rem;">${fmtMoney(c.sell_price)} c/u · Sub: ${fmtMoney(c.sell_price * c.qty)}</div></div>
+            <div class="qty-box"><button class="qty-btn" type="button" onclick="changeCartQty(${idx}, -1)">−</button><strong style="min-width:22px; text-align:center;">${c.qty}</strong><button class="qty-btn" type="button" onclick="changeCartQty(${idx}, 1)">＋</button></div>
           </div>`).join('');
       }
       const cost = cart.reduce((a, c) => a + c.cost_price * c.qty, 0);
@@ -2896,10 +3418,7 @@
           <td style="white-space:nowrap;">${fmtDateTime(s.created_at)}</td>
           <td><strong>${escapeHtml(s.seller_name)}</strong></td>
           <td>${escapeHtml(s.client_name || '—')}</td>
-          <td>
-            <div style="font-size:0.8rem;">${s.items.map((i) => `${i.qty}x ${escapeHtml(i.name)}`).join(', ')}</div>
-            ${s.notes ? `<div class="muted" style="font-size:0.74rem; margin-top:2px;">Nota: ${escapeHtml(s.notes)}</div>` : ''}
-          </td>
+          <td><div style="font-size:0.8rem;">${s.items.map((i) => `${i.qty}x ${escapeHtml(i.name)}`).join(', ')}</div>${s.notes ? `<div class="muted" style="font-size:0.74rem; margin-top:2px;">Nota: ${escapeHtml(s.notes)}</div>` : ''}</td>
           <td><strong style="color:#34d399;">${fmtMoney(s.total_sale)}</strong></td>
           <td><strong style="color:var(--purple);">${fmtMoney(s.total_profit)}</strong></td>
           ${canManage ? `<td><button class="btn btn-red btn-sm" onclick="deleteSale(${s.id})">🗑️</button></td>` : ''}
@@ -2922,10 +3441,7 @@
       }
       tbody.innerHTML = bpEvents.map((e) => `
         <tr>
-          <td>
-            <strong>${escapeHtml(e.title)}</strong>
-            ${e.description ? `<div class="muted" style="font-size:0.78rem; margin-top:3px;">${escapeHtml(e.description)}</div>` : ''}
-          </td>
+          <td><strong>${escapeHtml(e.title)}</strong>${e.description ? `<div class="muted" style="font-size:0.78rem; margin-top:3px;">${escapeHtml(e.description)}</div>` : ''}</td>
           <td style="white-space:nowrap;">${fmtDate(e.event_date)} · ${escapeHtml(e.event_time || '—')}</td>
           <td>${escapeHtml(e.requester_name)}</td>
           <td>${eventStatusPill(e.status)}</td>
@@ -2966,13 +3482,7 @@
           <td>${fmtMoney(it.cost_price)}</td>
           <td><strong style="color:#34d399;">${fmtMoney(it.sell_price)}</strong></td>
           <td><strong style="color:var(--purple);">${fmtMoney(it.profit)}</strong></td>
-          ${canManage ? `
-            <td>
-              <div class="action-group">
-                <button class="btn btn-sm" onclick="editItem(${it.id})">✏️</button>
-                <button class="btn btn-red btn-sm" onclick="deleteItem(${it.id})">🗑️</button>
-              </div>
-            </td>` : ''}
+          ${canManage ? `<td><div class="action-group"><button class="btn btn-sm" onclick="editItem(${it.id})">✏️</button><button class="btn btn-red btn-sm" onclick="deleteItem(${it.id})">🗑️</button></div></td>` : ''}
         </tr>`).join('');
     }
 
@@ -3089,14 +3599,11 @@
     };
 
     // TIEMPO REAL
-    socket.on('businesses:updated', () => {
-      if (activePortal === 'admin') loadBusinesses();
-    });
+    socket.on('businesses:updated', () => { if (activePortal === 'admin') loadBusinesses(); });
     socket.on('panel:updated', ({ businessId }) => {
-      if (activePortal === 'business' && Number(businessId) === Number(activeBizId)) {
-        loadBusinessPanelAll();
-      }
+      if (activePortal === 'business' && Number(businessId) === Number(activeBizId)) loadBusinessPanelAll();
     });
+    socket.on('banner:updated', () => loadBannerState());
     socket.on('events:updated', () => {
       if (activePortal === 'admin') loadAdminEvents();
       if (activePortal === 'business' && activeBizId) loadBusinessPanelAll();

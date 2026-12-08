@@ -1,7 +1,7 @@
 {
   "name": "negocios-origen-rp",
-  "version": "2.1.0",
-  "description": "Sistema Dual de Administración y Paneles Individuales de Negocios con Discord OAuth2 y Bot",
+  "version": "2.2.0",
+  "description": "Sistema Dual de Administración y Paneles Individuales de Negocios con Discord OAuth2, Bot de Roles, Comunicados y Logs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

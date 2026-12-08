@@ -157,6 +157,49 @@ async function initDB() {
     )
   `);
 
+  // Configuración global (Banner de Comunicados + 12 Canales de Logs de Discord)
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT '',
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  // Inicializar banner y los 12 canales de logs vacíos si aún no existen
+  const defaultBanner = JSON.stringify({
+    type: 'info',
+    title: '',
+    message: '',
+    active: false
+  });
+
+  const defaultLogChannels = JSON.stringify({
+    negocio_creado: '',
+    negocio_entregado: '',
+    negocio_editado: '',
+    negocio_renovado: '',
+    negocio_liberado: '',
+    negocio_expirado: '',
+    jefe_anadido: '',
+    jefe_retirado: '',
+    subusuario_anadido: '',
+    subusuario_retirado: '',
+    subjefe_ascendido: '',
+    subjefe_degradado: ''
+  });
+
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('banner', ?)",
+    args: [defaultBanner]
+  });
+
+  await db.execute({
+    sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('log_channels', ?)",
+    args: [defaultLogChannels]
+  });
+
+  // Migraciones seguras para bases ya creadas en Turso
   const safeMigrations = [
     'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0',
     'ALTER TABLE businesses ADD COLUMN portal_active INTEGER NOT NULL DEFAULT 1',
