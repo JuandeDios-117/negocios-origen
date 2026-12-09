@@ -128,7 +128,7 @@ async function ensureSchema() {
 
   await db.execute({ sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('banner', ?)", args: [defaultBanner] });
   await db.execute({ sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('log_channels', ?)", args: [defaultLogs] });
-  await db.execute({ sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('expired_logged', '[]')" });
+  await db.execute("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('expired_logged', '[]')");
 
   const alterColumns = [
     'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0',
