@@ -21,6 +21,7 @@ const DISCORD_CLIENT_SECRET = (process.env.DISCORD_CLIENT_SECRET || '').trim();
 const DISCORD_REDIRECT_URI = (process.env.DISCORD_REDIRECT_URI || '').trim();
 const DISCORD_BOT_TOKEN = (process.env.DISCORD_BOT_TOKEN || '').trim();
 const DISCORD_GUILD_ID = (process.env.DISCORD_GUILD_ID || '').trim();
+const DISCORD_GLOBAL_OWNER_ROLE_ID = (process.env.DISCORD_GLOBAL_OWNER_ROLE_ID || '').trim();
 const DISCORD_GLOBAL_BOSS_ROLE_ID = (process.env.DISCORD_GLOBAL_BOSS_ROLE_ID || '').trim();
 const DISCORD_GLOBAL_SUBBOSS_ROLE_ID = (process.env.DISCORD_GLOBAL_SUBBOSS_ROLE_ID || '').trim();
 
@@ -44,7 +45,6 @@ const LOG_CHANNEL_KEYS = [
   'subjefe_degradado'
 ];
 
-// Límite ampliado a 10MB para imágenes subidas en Solicitar Evento (máx 4MB archivo)
 app.use(express.json({ limit: '10mb' }));
 
 // Archivos del frontend sin caché viejo
@@ -134,9 +134,7 @@ async function ensureSchema() {
     )`
   ];
 
-  for (const sql of tables) {
-    await db.execute(sql);
-  }
+  for (const sql of tables) await db.execute(sql);
 
   const defaultBanner = JSON.stringify({ type: 'info', title: '', message: '', active: false });
   const defaultLogs = JSON.stringify(Object.fromEntries(LOG_CHANNEL_KEYS.map((k) => [k, ''])));
@@ -158,11 +156,7 @@ async function ensureSchema() {
   ];
 
   for (const sql of alterColumns) {
-    try {
-      await db.execute(sql);
-    } catch {
-      // Columna ya existente
-    }
+    try { await db.execute(sql); } catch {}
   }
 }
 
@@ -188,6 +182,10 @@ async function setSetting(key, val) {
 // ========================
 // UTILIDADES
 // ========================
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -354,7 +352,7 @@ async function fetchBusinessById(id) {
 }
 
 // ========================
-// BOT DE DISCORD (ROLES + LOGS + PUBLICACIÓN DE EVENTOS CON IMAGEN)
+// BOT DE DISCORD (ROLES AUTOMÁTICOS + AUTO-DETECCIÓN + LOGS + EVENTOS)
 // ========================
 
 function isBotConfigured() {
@@ -384,6 +382,22 @@ async function discordApi(endpoint, method = 'GET', body = null) {
   return { ok: res.ok || res.status === 204, status: res.status, data: json };
 }
 
+async function resolveDiscordDisplayName(discordId) {
+  const cleanId = String(discordId || '').replace(/\D/g, '');
+  if (!cleanId || !isBotConfigured()) return '';
+  try {
+    const memberRes = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${cleanId}`);
+    if (memberRes.ok && memberRes.data) {
+      return memberRes.data.nick || memberRes.data.user?.global_name || memberRes.data.user?.username || '';
+    }
+    const userRes = await discordApi(`/users/${cleanId}`);
+    if (userRes.ok && userRes.data) {
+      return userRes.data.global_name || userRes.data.username || '';
+    }
+  } catch {}
+  return '';
+}
+
 async function publishEventToDiscord(ev, channelId) {
   if (!DISCORD_BOT_TOKEN) return { ok: false, error: 'Falta configurar DISCORD_BOT_TOKEN en Render.' };
   const cleanChannel = String(channelId || '').replace(/\D/g, '');
@@ -396,7 +410,6 @@ async function publishEventToDiscord(ev, channelId) {
   const content = lines.join('\n').slice(0, 2000);
   const img = String(ev.image_url || '').trim();
 
-  // Caso 1: Imagen subida desde archivo (Data URL base64)
   const dataMatch = img.match(/^data:(image\/(?:png|jpeg|jpg|gif|webp));base64,(.+)$/i);
   if (dataMatch) {
     const mime = dataMatch[1].toLowerCase();
@@ -418,7 +431,6 @@ async function publishEventToDiscord(ev, channelId) {
     return { ok: true, messageId: json?.id || '' };
   }
 
-  // Caso 2: URL de imagen externa https://...
   if (/^https?:\/\//i.test(img)) {
     const postRes = await discordApi(`/channels/${cleanChannel}/messages`, 'POST', {
       content,
@@ -428,7 +440,6 @@ async function publishEventToDiscord(ev, channelId) {
     return { ok: true, messageId: postRes.data?.id || '' };
   }
 
-  // Caso 3: Solo texto con formato Discord
   const postRes = await discordApi(`/channels/${cleanChannel}/messages`, 'POST', { content });
   if (!postRes.ok) return { ok: false, error: `Discord (${postRes.status}): ${postRes.data?.message || 'Revisa permisos del bot en el canal.'}` };
   return { ok: true, messageId: postRes.data?.id || '' };
@@ -456,6 +467,13 @@ async function userHoldsGlobalRoleElsewhere(discordId, roleType, excludeBizId) {
   const cleanId = String(discordId || '').replace(/\D/g, '');
   if (!cleanId) return false;
   try {
+    if (roleType === 'owner') {
+      const res = await db.execute({
+        sql: 'SELECT id FROM businesses WHERE owner_discord_id = ? AND manual_available = 0 AND id != ? LIMIT 1',
+        args: [cleanId, excludeBizId || -1]
+      });
+      return (res.rows || []).length > 0;
+    }
     if (roleType === 'boss') {
       const res = await db.execute({
         sql: `SELECT id FROM businesses
@@ -492,6 +510,42 @@ async function userHoldsGlobalRoleElsewhere(discordId, roleType, excludeBizId) {
   return false;
 }
 
+function collectBusinessRolePairs(biz, targetSet) {
+  if (!biz) return;
+  const ownerId = String(biz.owner_discord_id || '').replace(/\D/g, '');
+  const jefeId = String(biz.jefe_discord_id || '').replace(/\D/g, '');
+  const subbossId = String(biz.subboss_discord_id || '').replace(/\D/g, '');
+  const bizRoleId = String(biz.discord_role_id || biz.boss_role_id || '').replace(/\D/g, '');
+  const isAvail = Number(biz.manual_available) === 1 || (!ownerId && !jefeId && !subbossId);
+  if (isAvail) return;
+
+  if (ownerId) {
+    if (bizRoleId) targetSet.add(`${ownerId}:${bizRoleId}`);
+    if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${ownerId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
+    if (DISCORD_GLOBAL_OWNER_ROLE_ID) targetSet.add(`${ownerId}:${DISCORD_GLOBAL_OWNER_ROLE_ID}`);
+  }
+
+  if (jefeId) {
+    if (bizRoleId) targetSet.add(`${jefeId}:${bizRoleId}`);
+    if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${jefeId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
+  }
+
+  if (subbossId) {
+    if (bizRoleId) targetSet.add(`${subbossId}:${bizRoleId}`);
+    if (DISCORD_GLOBAL_SUBBOSS_ROLE_ID) targetSet.add(`${subbossId}:${DISCORD_GLOBAL_SUBBOSS_ROLE_ID}`);
+  }
+
+  const workers = Array.isArray(biz.workers) ? biz.workers : parseWorkers(biz.workers_json);
+  for (const w of workers) {
+    const wId = String(w.discord_id || '').replace(/\D/g, '');
+    if (!wId) continue;
+    if (bizRoleId) targetSet.add(`${wId}:${bizRoleId}`);
+    if (normalizeTeamRole(w.role) === 'Sub-jefe' && DISCORD_GLOBAL_SUBBOSS_ROLE_ID) {
+      targetSet.add(`${wId}:${DISCORD_GLOBAL_SUBBOSS_ROLE_ID}`);
+    }
+  }
+}
+
 async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
   if (!isBotConfigured()) {
     return { configured: false, applied: 0, removed: 0, errors: [] };
@@ -502,39 +556,8 @@ async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
     const previousPairs = new Set();
     const bizIdRef = newBiz?.id || oldBiz?.id || -1;
 
-    const collectPairs = (biz, targetSet) => {
-      if (!biz) return;
-      const ownerId = String(biz.owner_discord_id || '').replace(/\D/g, '');
-      const jefeId = String(biz.jefe_discord_id || '').replace(/\D/g, '');
-      const subbossId = String(biz.subboss_discord_id || '').replace(/\D/g, '');
-      const bizRoleId = String(biz.discord_role_id || biz.boss_role_id || '').replace(/\D/g, '');
-      const isAvail = Number(biz.manual_available) === 1 || (!ownerId && !jefeId && !subbossId);
-      if (isAvail) return;
-
-      for (const highId of [ownerId, jefeId]) {
-        if (!highId) continue;
-        if (bizRoleId) targetSet.add(`${highId}:${bizRoleId}`);
-        if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${highId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
-      }
-
-      if (subbossId) {
-        if (bizRoleId) targetSet.add(`${subbossId}:${bizRoleId}`);
-        if (DISCORD_GLOBAL_SUBBOSS_ROLE_ID) targetSet.add(`${subbossId}:${DISCORD_GLOBAL_SUBBOSS_ROLE_ID}`);
-      }
-
-      const workers = Array.isArray(biz.workers) ? biz.workers : parseWorkers(biz.workers_json);
-      for (const w of workers) {
-        const wId = String(w.discord_id || '').replace(/\D/g, '');
-        if (!wId) continue;
-        if (bizRoleId) targetSet.add(`${wId}:${bizRoleId}`);
-        if (normalizeTeamRole(w.role) === 'Sub-jefe' && DISCORD_GLOBAL_SUBBOSS_ROLE_ID) {
-          targetSet.add(`${wId}:${DISCORD_GLOBAL_SUBBOSS_ROLE_ID}`);
-        }
-      }
-    };
-
-    collectPairs(oldBiz, previousPairs);
-    collectPairs(newBiz, desiredPairs);
+    collectBusinessRolePairs(oldBiz, previousPairs);
+    collectBusinessRolePairs(newBiz, desiredPairs);
 
     let applied = 0;
     let removed = 0;
@@ -543,6 +566,7 @@ async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
     for (const pair of previousPairs) {
       if (!desiredPairs.has(pair)) {
         const [uId, rId] = pair.split(':');
+        if (rId === DISCORD_GLOBAL_OWNER_ROLE_ID && (await userHoldsGlobalRoleElsewhere(uId, 'owner', bizIdRef))) continue;
         if (rId === DISCORD_GLOBAL_BOSS_ROLE_ID && (await userHoldsGlobalRoleElsewhere(uId, 'boss', bizIdRef))) continue;
         if (rId === DISCORD_GLOBAL_SUBBOSS_ROLE_ID && (await userHoldsGlobalRoleElsewhere(uId, 'subboss', bizIdRef))) continue;
         const r = await discordRoleRequest('DELETE', uId, rId);
@@ -564,6 +588,108 @@ async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
   } catch (err) {
     console.error('Error en syncBusinessRolesWithDiscord:', err);
     return { configured: true, applied: 0, removed: 0, errors: [err.message] };
+  }
+}
+
+// Revisa todos los negocios activos y arma el mapa: discordUserId -> Set(roleIds requeridos)
+async function buildRequiredRolesMapByUser(onlyUserId = null) {
+  const filterId = onlyUserId ? String(onlyUserId).replace(/\D/g, '') : '';
+  const allBizRes = await db.execute('SELECT * FROM businesses WHERE manual_available = 0');
+  let teamRows = [];
+  try {
+    const tRes = await db.execute('SELECT * FROM business_team');
+    teamRows = tRes.rows || [];
+  } catch {}
+
+  const teamByBiz = new Map();
+  for (const t of teamRows) {
+    const bId = Number(t.business_id);
+    if (!teamByBiz.has(bId)) teamByBiz.set(bId, []);
+    teamByBiz.get(bId).push(t);
+  }
+
+  const userRolesMap = new Map();
+  for (const row of allBizRes.rows || []) {
+    const bId = Number(row.id);
+    const biz = formatBusiness(row, teamByBiz.has(bId) ? teamByBiz.get(bId) : null);
+    if (biz.status === 'Disponible') continue;
+
+    const pairs = new Set();
+    collectBusinessRolePairs(biz, pairs);
+
+    for (const pair of pairs) {
+      const [uId, rId] = pair.split(':');
+      if (!uId || !rId) continue;
+      if (filterId && uId !== filterId) continue;
+      if (!userRolesMap.has(uId)) userRolesMap.set(uId, new Set());
+      userRolesMap.get(uId).add(rId);
+    }
+  }
+  return userRolesMap;
+}
+
+// Asigna automáticamente cualquier rol faltante a un usuario específico (al iniciar sesión o al entrar al Discord)
+async function syncSingleUserRolesAcrossBusinesses(discordId) {
+  const cleanId = String(discordId || '').replace(/\D/g, '');
+  if (!cleanId || !isBotConfigured()) return { applied: 0 };
+
+  try {
+    const map = await buildRequiredRolesMapByUser(cleanId);
+    const required = map.get(cleanId);
+    if (!required || required.size === 0) return { applied: 0 };
+
+    const memberRes = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${cleanId}`);
+    if (!memberRes.ok || !Array.isArray(memberRes.data?.roles)) return { applied: 0 };
+
+    const currentRoles = new Set(memberRes.data.roles);
+    let applied = 0;
+
+    for (const roleId of required) {
+      if (!currentRoles.has(roleId)) {
+        const res = await discordRoleRequest('PUT', cleanId, roleId);
+        if (res.ok) applied++;
+        await sleep(200);
+      }
+    }
+    return { applied };
+  } catch (err) {
+    console.error(`Aviso syncSingleUserRolesAcrossBusinesses (${cleanId}):`, err.message);
+    return { applied: 0 };
+  }
+}
+
+// Escaneo periódico cada 2 minutos: detecta automáticamente a quienes entren al Discord con IDs registradas
+let isAutoSyncRunning = false;
+async function autoSyncAllActiveMembersRoles() {
+  if (!isBotConfigured() || isAutoSyncRunning) return;
+  isAutoSyncRunning = true;
+  try {
+    const userRolesMap = await buildRequiredRolesMapByUser();
+    let totalApplied = 0;
+
+    for (const [uId, requiredRoles] of userRolesMap.entries()) {
+      if (requiredRoles.size === 0) continue;
+      const memberRes = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${uId}`);
+      if (memberRes.ok && Array.isArray(memberRes.data?.roles)) {
+        const currentRoles = new Set(memberRes.data.roles);
+        for (const rId of requiredRoles) {
+          if (!currentRoles.has(rId)) {
+            const putRes = await discordRoleRequest('PUT', uId, rId);
+            if (putRes.ok) totalApplied++;
+            await sleep(250);
+          }
+        }
+      }
+      await sleep(300);
+    }
+
+    if (totalApplied > 0) {
+      console.log(`🤖 Auto-detección Discord: ${totalApplied} rol(es) asignados automáticamente.`);
+    }
+  } catch (err) {
+    console.error('Aviso autoSyncAllActiveMembersRoles:', err.message);
+  } finally {
+    isAutoSyncRunning = false;
   }
 }
 
@@ -734,6 +860,8 @@ function requirePrincipal(req, res, next) {
   next();
 }
 
+// Dueño, Jefe y Sub-jefe tienen todos los permisos en su negocio (canManage: true),
+// excepto Renovar y Ajustar Capital que son exclusivos de isPrincipalAdmin (owner / principal).
 async function getUserBusinessAccess(user, businessId) {
   const biz = await fetchBusinessById(businessId);
   if (!biz) return { allowed: false, biz: null };
@@ -924,8 +1052,10 @@ app.get('/auth/discord/callback', async (req, res) => {
       io.emit('users:updated');
     }
 
+    // Detección inmediata al iniciar sesión: asigna todos los roles que le corresponden en Discord
+    syncSingleUserRolesAcrossBusinesses(discordId).catch(() => {});
+
     const jwtToken = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '7d' });
-    // Se entrega por query param (?token=) para evitar pérdida del #hash en redirecciones
     res.redirect(`/?token=${encodeURIComponent(jwtToken)}`);
   } catch (err) {
     console.error('Error callback Discord:', err);
@@ -935,11 +1065,79 @@ app.get('/auth/discord/callback', async (req, res) => {
 
 app.get('/api/auth/me', requireAuth, async (req, res) => {
   try {
+    // Re-verifica roles del usuario en segundo plano cada vez que consulta su perfil
+    syncSingleUserRolesAcrossBusinesses(req.user.discord_id).catch(() => {});
     const dest = await getUserDestinations(req.user);
     res.json({ user: req.user, destinations: dest });
   } catch (err) {
     console.error('Error en /api/auth/me:', err);
     res.status(500).json({ error: `No se pudo cargar tu perfil: ${err.message}` });
+  }
+});
+
+// ========================
+// ROLES DEL SERVIDOR DE DISCORD (DEBAJO DEL RANGO DEL BOT)
+// ========================
+
+app.get('/api/discord/roles', requireAuth, requirePrincipal, async (req, res) => {
+  try {
+    if (!isBotConfigured()) {
+      return res.status(400).json({ error: 'Bot de Discord no configurado.' });
+    }
+
+    const [meRes, rolesRes, bizRes] = await Promise.all([
+      discordApi('/users/@me'),
+      discordApi(`/guilds/${DISCORD_GUILD_ID}/roles`),
+      db.execute('SELECT id, name, discord_role_id, boss_role_id FROM businesses')
+    ]);
+
+    if (!meRes.ok || !meRes.data?.id) {
+      return res.status(400).json({ error: 'No se pudo identificar al bot en Discord.' });
+    }
+    if (!rolesRes.ok || !Array.isArray(rolesRes.data)) {
+      return res.status(400).json({ error: 'No se pudieron leer los roles del servidor.' });
+    }
+
+    const botMemberRes = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${meRes.data.id}`);
+    if (!botMemberRes.ok || !Array.isArray(botMemberRes.data?.roles)) {
+      return res.status(400).json({ error: 'El bot no se encuentra dentro del servidor de Discord.' });
+    }
+
+    const botRoleIds = new Set(botMemberRes.data.roles);
+    let botMaxPos = 0;
+    for (const r of rolesRes.data) {
+      if (botRoleIds.has(r.id) && Number(r.position) > botMaxPos) {
+        botMaxPos = Number(r.position);
+      }
+    }
+
+    const usedRoleMap = new Map();
+    for (const b of bizRes.rows || []) {
+      const rId = String(b.discord_role_id || b.boss_role_id || '').replace(/\D/g, '');
+      if (rId) usedRoleMap.set(rId, { id: Number(b.id), name: b.name });
+    }
+
+    const excludedGlobals = new Set(
+      [DISCORD_GUILD_ID, DISCORD_GLOBAL_OWNER_ROLE_ID, DISCORD_GLOBAL_BOSS_ROLE_ID, DISCORD_GLOBAL_SUBBOSS_ROLE_ID].filter(Boolean)
+    );
+
+    const assignable = rolesRes.data
+      .filter((r) => !r.managed && !excludedGlobals.has(r.id) && Number(r.position) < botMaxPos)
+      .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+      .map((r) => {
+        const usedBy = usedRoleMap.get(r.id) || null;
+        return {
+          id: r.id,
+          name: r.name,
+          position: Number(r.position),
+          assigned_business_id: usedBy ? usedBy.id : null,
+          assigned_business_name: usedBy ? usedBy.name : ''
+        };
+      });
+
+    res.json(assignable);
+  } catch (err) {
+    res.status(500).json({ error: `Error leyendo roles de Discord: ${err.message}` });
   }
 });
 
@@ -991,15 +1189,11 @@ app.put('/api/settings/banner', requireAuth, requirePrincipal, async (req, res) 
 
 app.post('/api/settings/broadcast', requireAuth, requirePrincipal, async (req, res) => {
   try {
-    if (!isBotConfigured()) {
-      return res.status(400).json({ error: 'Configura DISCORD_BOT_TOKEN y DISCORD_GUILD_ID en Render.' });
-    }
+    if (!isBotConfigured()) return res.status(400).json({ error: 'Configura DISCORD_BOT_TOKEN y DISCORD_GUILD_ID en Render.' });
     const channel_id = String(req.body.channel_id || '').replace(/\D/g, '');
     const title = String(req.body.title || '').trim();
     const message = String(req.body.message || '').trim();
-    if (!channel_id || !title || !message) {
-      return res.status(400).json({ error: 'Indica el ID del canal de Discord, el título y el mensaje.' });
-    }
+    if (!channel_id || !title || !message) return res.status(400).json({ error: 'Indica el ID del canal de Discord, el título y el mensaje.' });
 
     const postRes = await discordApi(`/channels/${channel_id}/messages`, 'POST', {
       embeds: [
@@ -1106,9 +1300,7 @@ app.get('/api/businesses', requireAuth, requireAdminApproved, async (req, res) =
     try {
       const allTeams = await db.execute('SELECT * FROM business_team');
       teamRows = allTeams.rows || [];
-    } catch {
-      teamRows = [];
-    }
+    } catch {}
 
     const teamByBiz = new Map();
     for (const t of teamRows) {
@@ -1149,11 +1341,15 @@ app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
     const name = (req.body.name || '').trim();
     const price = Math.max(0, Number(req.body.price || 0));
     const capital = Math.max(0, Number(req.body.capital || 0));
-    const owner_name = (req.body.owner_name || '').trim();
     const owner_discord_id = String(req.body.owner_discord_id || '').replace(/\D/g, '');
     const jefe_discord_id = String(req.body.jefe_discord_id || '').replace(/\D/g, '');
     const subboss_discord_id = String(req.body.subboss_discord_id || '').replace(/\D/g, '');
     const discord_role_id = String(req.body.discord_role_id || req.body.boss_role_id || '').replace(/\D/g, '');
+
+    let owner_name = (req.body.owner_name || '').trim();
+    if (!owner_name && (owner_discord_id || jefe_discord_id || subboss_discord_id)) {
+      owner_name = await resolveDiscordDisplayName(owner_discord_id || jefe_discord_id || subboss_discord_id);
+    }
 
     const hasAnyDiscord = Boolean(owner_discord_id || jefe_discord_id || subboss_discord_id);
     const hasAuthority = Boolean(owner_name || hasAnyDiscord);
@@ -1168,7 +1364,7 @@ app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
     if (discord_role_id) {
       const dupRole = await db.execute({ sql: 'SELECT id, name FROM businesses WHERE discord_role_id = ?', args: [discord_role_id] });
       if (dupRole.rows.length > 0) {
-        return res.status(409).json({ error: `Ese ID de rol ya está asignado a "${dupRole.rows[0].name}".` });
+        return res.status(409).json({ error: `Ese rol ya está asignado a "${dupRole.rows[0].name}".` });
       }
     }
 
@@ -1235,12 +1431,16 @@ app.put('/api/businesses/:id', requireAuth, requirePrincipal, async (req, res) =
     const name = (req.body.name !== undefined ? req.body.name : oldBiz.name).trim();
     const price = req.body.price !== undefined ? Math.max(0, Number(req.body.price || 0)) : oldBiz.price;
     const capital = req.body.capital !== undefined ? Math.max(0, Number(req.body.capital || 0)) : oldBiz.capital;
-    const owner_name = req.body.owner_name !== undefined ? String(req.body.owner_name || '').trim() : oldBiz.owner_name;
     const owner_discord_id = req.body.owner_discord_id !== undefined ? String(req.body.owner_discord_id || '').replace(/\D/g, '') : oldBiz.owner_discord_id;
     const jefe_discord_id = req.body.jefe_discord_id !== undefined ? String(req.body.jefe_discord_id || '').replace(/\D/g, '') : oldBiz.jefe_discord_id;
     const subboss_discord_id = req.body.subboss_discord_id !== undefined ? String(req.body.subboss_discord_id || '').replace(/\D/g, '') : oldBiz.subboss_discord_id;
     const discord_role_id = req.body.discord_role_id !== undefined || req.body.boss_role_id !== undefined
       ? String(req.body.discord_role_id ?? req.body.boss_role_id ?? '').replace(/\D/g, '') : oldBiz.discord_role_id;
+
+    let owner_name = req.body.owner_name !== undefined ? String(req.body.owner_name || '').trim() : oldBiz.owner_name;
+    if (!owner_name && (owner_discord_id || jefe_discord_id || subboss_discord_id)) {
+      owner_name = await resolveDiscordDisplayName(owner_discord_id || jefe_discord_id || subboss_discord_id);
+    }
 
     const hasAnyDiscord = Boolean(owner_discord_id || jefe_discord_id || subboss_discord_id);
     const hasAuthority = Boolean(owner_name || hasAnyDiscord);
@@ -1255,7 +1455,7 @@ app.put('/api/businesses/:id', requireAuth, requirePrincipal, async (req, res) =
 
     if (discord_role_id) {
       const dupRole = await db.execute({ sql: 'SELECT id, name FROM businesses WHERE discord_role_id = ? AND id != ?', args: [discord_role_id, id] });
-      if (dupRole.rows.length > 0) return res.status(409).json({ error: `Ese ID de rol ya está asignado a "${dupRole.rows[0].name}".` });
+      if (dupRole.rows.length > 0) return res.status(409).json({ error: `Ese rol ya está asignado a "${dupRole.rows[0].name}".` });
     }
 
     await db.execute({
@@ -1401,13 +1601,22 @@ app.put('/api/businesses/:id/roles-staff', requireAuth, requirePrincipal, async 
     const oldBiz = await fetchBusinessById(id);
     if (!oldBiz) return res.status(404).json({ error: 'Negocio no encontrado.' });
 
-    const owner_name = req.body.owner_name !== undefined ? String(req.body.owner_name || '').trim() : oldBiz.owner_name;
     const owner_discord_id = req.body.owner_discord_id !== undefined ? String(req.body.owner_discord_id || '').replace(/\D/g, '') : oldBiz.owner_discord_id;
     const jefe_discord_id = req.body.jefe_discord_id !== undefined ? String(req.body.jefe_discord_id || '').replace(/\D/g, '') : oldBiz.jefe_discord_id;
     const subboss_discord_id = req.body.subboss_discord_id !== undefined ? String(req.body.subboss_discord_id || '').replace(/\D/g, '') : oldBiz.subboss_discord_id;
     const discord_role_id = req.body.discord_role_id !== undefined || req.body.boss_role_id !== undefined
       ? String(req.body.discord_role_id ?? req.body.boss_role_id ?? '').replace(/\D/g, '') : oldBiz.discord_role_id;
     const workers = req.body.workers !== undefined ? parseWorkers(req.body.workers) : oldBiz.workers;
+
+    let owner_name = req.body.owner_name !== undefined ? String(req.body.owner_name || '').trim() : oldBiz.owner_name;
+    if (!owner_name && (owner_discord_id || jefe_discord_id || subboss_discord_id)) {
+      owner_name = await resolveDiscordDisplayName(owner_discord_id || jefe_discord_id || subboss_discord_id);
+    }
+
+    if (discord_role_id) {
+      const dupRole = await db.execute({ sql: 'SELECT id, name FROM businesses WHERE discord_role_id = ? AND id != ?', args: [discord_role_id, id] });
+      if (dupRole.rows.length > 0) return res.status(409).json({ error: `Ese rol ya está asignado a "${dupRole.rows[0].name}".` });
+    }
 
     const hasAnyDiscord = Boolean(owner_discord_id || jefe_discord_id || subboss_discord_id);
     const manual_available = !owner_name && !hasAnyDiscord ? 1 : 0;
@@ -1760,7 +1969,6 @@ app.delete('/api/panel/:id/sales/:saleId', requireAuth, async (req, res) => {
   }
 });
 
-// SOLICITUD DE EVENTOS CON FORMATO DISCORD E IMAGEN (DESDE MI NEGOCIO)
 app.get('/api/panel/:id/events', requireAuth, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
@@ -1847,13 +2055,14 @@ app.post('/api/panel/:id/team', requireAuth, async (req, res) => {
     if (!access.allowed || !access.canManage) return res.status(403).json({ error: 'No tienes permiso para gestionar el equipo.' });
 
     const discord_id = String(req.body.discord_id || '').replace(/\D/g, '');
-    const name = (req.body.name || '').trim();
+    let name = (req.body.name || '').trim();
     const role = normalizeTeamRole(req.body.role);
 
     if (!discord_id) return res.status(400).json({ error: 'Ingresa el ID numérico de Discord del miembro.' });
     if ([access.biz.owner_discord_id, access.biz.jefe_discord_id, access.biz.subboss_discord_id].includes(discord_id)) {
       return res.status(400).json({ error: 'Esa ID ya está asignada como mando titular del negocio.' });
     }
+    if (!name) name = await resolveDiscordDisplayName(discord_id);
 
     const oldBiz = access.biz;
     const nextWorkers = [...oldBiz.workers.filter((w) => w.discord_id !== discord_id), { discord_id, name, role }];
@@ -1956,7 +2165,7 @@ app.delete('/api/panel/:id/team/:discordId', requireAuth, async (req, res) => {
 });
 
 // ========================
-// ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES), INFORMES, ACCESOS Y AUDITORÍA
+// ADMIN: EVENTOS, INFORMES, ACCESOS Y AUDITORÍA
 // ========================
 
 app.get('/api/events', requireAuth, requirePrincipal, async (req, res) => {
@@ -1987,14 +2196,11 @@ app.patch('/api/events/:id/status', requireAuth, requirePrincipal, async (req, r
     const oldRow = oldRes.rows[0];
 
     let discordMessageId = oldRow.discord_message_id || '';
-
     if (status === 'Aprobado') {
       const savedCh = await getSetting('events_channel', { channel_id: '' });
       const targetChannel = String(req.body.channel_id || savedCh.channel_id || '').replace(/\D/g, '');
       const pub = await publishEventToDiscord(oldRow, targetChannel);
-      if (!pub.ok) {
-        return res.status(400).json({ error: pub.error });
-      }
+      if (!pub.ok) return res.status(400).json({ error: pub.error });
       discordMessageId = pub.messageId || '';
     }
 
@@ -2337,7 +2543,7 @@ app.post('/api/audit/:id/revert', requireAuth, requirePrincipal, async (req, res
 });
 
 // ========================
-// ARRANQUE
+// ARRANQUE Y TAREAS AUTOMÁTICAS
 // ========================
 
 initDB()
@@ -2345,7 +2551,11 @@ initDB()
     await ensureSchema();
     server.listen(PORT, () => {
       console.log(`🚀 Panel Dual de Negocios corriendo en el puerto ${PORT}`);
-      setTimeout(checkExpiredBusinessesAndLog, 15000);
+      // Auto-detección de roles para miembros nuevos o que entran al servidor
+      setTimeout(autoSyncAllActiveMembersRoles, 10000);
+      setInterval(autoSyncAllActiveMembersRoles, 2 * 60 * 1000);
+      // Revisión de negocios expirados para logs
+      setTimeout(checkExpiredBusinessesAndLog, 20000);
       setInterval(checkExpiredBusinessesAndLog, 15 * 60 * 1000);
     });
   })

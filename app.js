@@ -17,6 +17,7 @@ let activeBizId = null;
 
 let businesses = [];
 let encargadosList = [];
+let discordRolesList = [];
 let reportsList = [];
 let adminEventsList = [];
 let eventsChannelId = '';
@@ -126,6 +127,12 @@ function applyStatusBadge(el, s) {
   else { el.className = 'pill pill-blue'; el.textContent = 'DISPONIBLE'; }
 }
 
+function getDiscordRoleLabel(roleId) {
+  if (!roleId) return '';
+  const found = discordRolesList.find((r) => r.id === String(roleId));
+  return found ? `@${found.name}` : `Rol: ${roleId}`;
+}
+
 // Renderizador de Markdown estilo Discord (#, ##, -#, **, *, __, ~~, >, -)
 function formatDiscordInline(escaped) {
   return escaped
@@ -143,10 +150,7 @@ function renderDiscordMarkdown(title, message, bizName = '') {
 
   let html = '';
   let inList = false;
-
-  const closeList = () => {
-    if (inList) { html += '</ul>'; inList = false; }
-  };
+  const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
 
   for (const line of rawLines) {
     const t = line.trimEnd();
@@ -156,25 +160,16 @@ function renderDiscordMarkdown(title, message, bizName = '') {
       continue;
     }
     closeList();
-    if (/^##\s+/.test(t)) {
-      html += `<h2>${formatDiscordInline(escapeHtml(t.replace(/^##\s+/, '')))}</h2>`;
-    } else if (/^#\s+/.test(t)) {
-      html += `<h1>${formatDiscordInline(escapeHtml(t.replace(/^#\s+/, '')))}</h1>`;
-    } else if (/^-#\s+/.test(t)) {
-      html += `<div class="dc-subtext">${formatDiscordInline(escapeHtml(t.replace(/^-#\s+/, '')))}</div>`;
-    } else if (/^>\s+/.test(t)) {
-      html += `<blockquote>${formatDiscordInline(escapeHtml(t.replace(/^>\s+/, '')))}</blockquote>`;
-    } else if (t === '') {
-      html += '<div style="height:6px;"></div>';
-    } else {
-      html += `<p>${formatDiscordInline(escapeHtml(t))}</p>`;
-    }
+    if (/^##\s+/.test(t)) html += `<h2>${formatDiscordInline(escapeHtml(t.replace(/^##\s+/, '')))}</h2>`;
+    else if (/^#\s+/.test(t)) html += `<h1>${formatDiscordInline(escapeHtml(t.replace(/^#\s+/, '')))}</h1>`;
+    else if (/^-#\s+/.test(t)) html += `<div class="dc-subtext">${formatDiscordInline(escapeHtml(t.replace(/^-#\s+/, '')))}</div>`;
+    else if (/^>\s+/.test(t)) html += `<blockquote>${formatDiscordInline(escapeHtml(t.replace(/^>\s+/, '')))}</blockquote>`;
+    else if (t === '') html += '<div style="height:6px;"></div>';
+    else html += `<p>${formatDiscordInline(escapeHtml(t))}</p>`;
   }
   closeList();
 
-  if (bizName) {
-    html += `<div class="dc-subtext" style="margin-top:8px;">🏪 ${escapeHtml(bizName)} · Origen RP Eventos</div>`;
-  }
+  if (bizName) html += `<div class="dc-subtext" style="margin-top:8px;">🏪 ${escapeHtml(bizName)} · Origen RP Eventos</div>`;
   return html;
 }
 
@@ -291,6 +286,61 @@ window.openSelector = async () => {
   if (!cards.length) { renderPendingScreen(); return; }
   document.getElementById('selector-cards').innerHTML = cards.join('');
 };
+
+// ========================
+// ROLES DE DISCORD (OCULTA LOS YA OCUPADOS POR OTROS NEGOCIOS)
+// ========================
+
+window.loadDiscordRoles = async (notify = false) => {
+  if (!isPrincipal()) return;
+  try {
+    discordRolesList = await api('/api/discord/roles');
+    const bizModalOpen = !document.getElementById('biz-modal').classList.contains('hidden');
+    if (bizModalOpen) {
+      const curBizId = Number(document.getElementById('biz-id').value) || null;
+      fillDiscordRoleSelect('biz-discord-role', document.getElementById('biz-discord-role').value, curBizId);
+    }
+    const rsModalOpen = !document.getElementById('roles-staff-modal').classList.contains('hidden');
+    if (rsModalOpen) {
+      const curRsBizId = Number(document.getElementById('rs-biz-id').value) || null;
+      fillDiscordRoleSelect('rs-boss-role', document.getElementById('rs-boss-role').value, curRsBizId);
+    }
+    if (activePortal === 'admin') {
+      renderAdminDashboard();
+      renderAdminBusinessesTable();
+    }
+    if (notify) {
+      const freeCount = discordRolesList.filter((r) => !r.assigned_business_id).length;
+      showToast(`🔄 ${freeCount} rol(es) libres cargados desde Discord.`);
+    }
+  } catch (err) {
+    if (notify) showToast(err.message);
+  }
+};
+
+function fillDiscordRoleSelect(selectId, currentVal = '', currentBizId = null) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+
+  const opts = ['<option value="">— Selecciona un rol libre de Discord —</option>'];
+  const availableRoles = discordRolesList.filter((r) => {
+    if (currentVal && r.id === String(currentVal)) return true;
+    if (!r.assigned_business_id) return true;
+    if (currentBizId && Number(r.assigned_business_id) === Number(currentBizId)) return true;
+    return false;
+  });
+
+  if (currentVal && !availableRoles.some((r) => r.id === String(currentVal))) {
+    opts.push(`<option value="${escapeHtml(currentVal)}">Rol guardado (${escapeHtml(currentVal)})</option>`);
+  }
+
+  for (const r of availableRoles) {
+    opts.push(`<option value="${escapeHtml(r.id)}">@${escapeHtml(r.name)}</option>`);
+  }
+
+  sel.innerHTML = opts.join('');
+  sel.value = currentVal ? String(currentVal) : '';
+}
 
 // COMUNICADOS & LOGS
 async function loadBannerState() {
@@ -427,7 +477,6 @@ window.enterAdminPortal = () => {
   const prin = isPrincipal(), isEnc = currentUser.role === 'encargado', isVis = currentUser.role === 'visual';
   document.getElementById('atab-inicio').classList.toggle('hidden', isEnc);
   document.getElementById('atab-calendario').classList.toggle('hidden', isEnc);
-  // Eventos: EXCLUSIVO de Encargados Principales y Propietario
   document.getElementById('atab-eventos').classList.toggle('hidden', !prin);
   document.getElementById('sb-admin-section-title').classList.toggle('hidden', !prin);
   document.getElementById('atab-comunicados').classList.toggle('hidden', !prin);
@@ -457,6 +506,7 @@ document.querySelectorAll('[data-aview]').forEach((b) => b.addEventListener('cli
 async function loadAdminAll() {
   await Promise.allSettled([
     loadBusinesses(), loadReports(), loadBannerState(),
+    isPrincipal() ? loadDiscordRoles() : Promise.resolve(),
     isPrincipal() ? loadEventsChannel() : Promise.resolve(),
     isPrincipal() ? loadAdminEvents() : Promise.resolve(),
     isPrincipal() ? loadLogChannels() : Promise.resolve(),
@@ -498,21 +548,21 @@ function renderAdminDashboard() {
   document.getElementById('col-list-disp').innerHTML = disp.length ? disp.map((b) => `
     <div class="mini-biz-card">
       <div class="mini-biz-top"><div class="mini-biz-name">${escapeHtml(b.name)}</div><span class="xp-price">${fmtXP(b.price)}</span></div>
-      <div class="mini-biz-meta"><span>Rol Discord: ${escapeHtml(b.discord_role_id || 'Sin asignar')}</span></div>
+      <div class="mini-biz-meta"><span>Rol: ${escapeHtml(getDiscordRoleLabel(b.discord_role_id) || 'Sin asignar')}</span></div>
       <div class="mini-biz-actions">${prin ? `<button class="btn btn-sm" onclick="openBusinessModal(${b.id})">✏️ Editar / Asignar</button><button class="btn btn-red btn-sm" onclick="deleteBusiness(${b.id})">🗑️</button>` : '<span class="muted">Disponible</span>'}</div>
     </div>`).join('') : '<div class="muted text-center" style="padding:28px;">No hay negocios disponibles.</div>';
 
   document.getElementById('col-list-pronto').innerHTML = pronto.length ? pronto.map((b) => `
     <div class="mini-biz-card">
       <div class="mini-biz-top"><div class="mini-biz-name">${escapeHtml(b.name)}</div><span class="xp-price">${fmtXP(b.price)}</span></div>
-      <div class="mini-biz-meta"><span>👤 ${escapeHtml(b.owner_name || 'Sin nombre')}</span><span>📅 ${fmtDate(b.renewal_date)} · <span class="pill pill-yellow" style="font-size:0.7rem;">${b.days_left}d</span></span></div>
+      <div class="mini-biz-meta"><span>👤 ${escapeHtml(b.owner_name || b.owner_discord_id || 'Asignado')}</span><span>📅 ${fmtDate(b.renewal_date)} · <span class="pill pill-yellow" style="font-size:0.7rem;">${b.days_left}d</span></span></div>
       <div class="mini-biz-actions">${prin ? `<button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 Renovar</button><button class="btn btn-sm" onclick="liberateBusiness(${b.id})">🔓 Liberar</button><button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>` : '<span class="muted">Solo lectura</span>'}</div>
     </div>`).join('') : '<div class="muted text-center" style="padding:28px;">Sin vencimientos próximos.</div>';
 
   document.getElementById('col-list-exp').innerHTML = exp.length ? exp.map((b) => `
     <div class="mini-biz-card">
       <div class="mini-biz-top"><div class="mini-biz-name">${escapeHtml(b.name)}</div><span class="xp-price">${fmtXP(b.price)}</span></div>
-      <div class="mini-biz-meta"><span>👤 ${escapeHtml(b.owner_name || 'Sin nombre')}</span><span>📅 ${fmtDate(b.renewal_date)} · <span class="pill pill-red" style="font-size:0.7rem;">Hace ${Math.abs(b.days_left || 0)}d</span></span></div>
+      <div class="mini-biz-meta"><span>👤 ${escapeHtml(b.owner_name || b.owner_discord_id || 'Asignado')}</span><span>📅 ${fmtDate(b.renewal_date)} · <span class="pill pill-red" style="font-size:0.7rem;">Hace ${Math.abs(b.days_left || 0)}d</span></span></div>
       <div class="mini-biz-actions">${prin ? `<button class="btn btn-green btn-sm" onclick="renewBusiness(${b.id}, 30)">🔄 Renovar</button><button class="btn btn-red btn-sm" onclick="liberateBusiness(${b.id})">🔓 Liberar</button><button class="btn btn-purple btn-sm" onclick="enterBusinessPortal(${b.id})">🏢 Panel</button>` : '<span class="muted">Solo lectura</span>'}</div>
     </div>`).join('') : '<div class="muted text-center" style="padding:28px;">Sin negocios expirados.</div>';
 }
@@ -522,7 +572,8 @@ function renderAdminBusinessesTable() {
   const filtered = businesses.filter((b) => {
     if (bizFilter !== 'todos' && b.status !== bizFilter) return false;
     if (q) {
-      const blob = `${b.name} ${b.owner_name} ${b.owner_discord_id} ${b.jefe_discord_id} ${b.subboss_discord_id} ${b.discord_role_id} ${b.encargado_name} ${b.status}`.toLowerCase();
+      const roleLabel = getDiscordRoleLabel(b.discord_role_id);
+      const blob = `${b.name} ${b.owner_name} ${b.owner_discord_id} ${b.jefe_discord_id} ${b.subboss_discord_id} ${b.discord_role_id} ${roleLabel} ${b.encargado_name} ${b.status}`.toLowerCase();
       if (!blob.includes(q)) return false;
     }
     return true;
@@ -565,7 +616,7 @@ function renderAdminBusinessesTable() {
       <td style="white-space:nowrap;"><strong>${fmtDate(b.renewal_date)}</strong>${b.days_left !== null && b.status !== 'Disponible' ? `<div class="muted" style="font-size:0.8rem;">${b.days_left >= 0 ? `${b.days_left} días` : `Venció hace ${Math.abs(b.days_left)}d`}</div>` : ''}</td>
       <td>${statusPill(b.status)}</td>
       <td style="white-space:nowrap;"><div class="xp-price">${fmtXP(b.price)}</div><div style="color:#34d399; font-size:0.84rem; font-weight:600;">${fmtMoney(b.capital)}</div></td>
-      <td><div style="font-size:0.82rem; line-height:1.5;"><div>${b.discord_role_id ? `<span class="discord-copy" onclick="copyText('${escapeHtml(b.discord_role_id)}')">Rol: ${escapeHtml(b.discord_role_id)}</span>` : '<span class="muted">Sin rol</span>'}</div><div class="muted" style="font-size:0.8rem; margin-top:3px;">🛡️ ${subCount} sub-jefe(s) · 👤 ${empCount} emp.</div></div></td>
+      <td><div style="font-size:0.82rem; line-height:1.5;"><div>${b.discord_role_id ? `<span class="discord-copy" onclick="copyText('${escapeHtml(b.discord_role_id)}')">${escapeHtml(getDiscordRoleLabel(b.discord_role_id))}</span>` : '<span class="muted">Sin rol</span>'}</div><div class="muted" style="font-size:0.8rem; margin-top:3px;">🛡️ ${subCount} sub-jefe(s) · 👤 ${empCount} emp.</div></div></td>
       <td>${actions}</td>
     </tr>`;
   }).join('');
@@ -600,8 +651,11 @@ window.renewBusiness = async (id, days = 30) => {
 window.liberateBusiness = async (id) => {
   const biz = businesses.find((b) => b.id === id);
   if (!confirm(`¿Liberar "${biz ? biz.name : 'este negocio'}"? Se retirarán los roles al Dueño, Jefe, Sub-jefe y equipo.`)) return;
-  try { const res = await api(`/api/businesses/${id}/liberate`, { method: 'POST' }); showBotFeedback(res.message, res.discordSync); }
-  catch (err) { showToast(err.message); }
+  try {
+    const res = await api(`/api/businesses/${id}/liberate`, { method: 'POST' });
+    showBotFeedback(res.message, res.discordSync);
+    await loadDiscordRoles();
+  } catch (err) { showToast(err.message); }
 };
 
 window.deleteBusiness = async (id) => {
@@ -609,7 +663,9 @@ window.deleteBusiness = async (id) => {
   if (!confirm(`¿Eliminar "${biz ? biz.name : 'este negocio'}" definitivamente?`)) return;
   try {
     const res = await api(`/api/businesses/${id}`, { method: 'DELETE' });
-    closeModal('biz-modal'); showBotFeedback(res.message, res.discordSync); await loadBusinesses();
+    closeModal('biz-modal');
+    showBotFeedback(res.message, res.discordSync);
+    await Promise.allSettled([loadBusinesses(), loadDiscordRoles()]);
   } catch (err) { showToast(err.message); }
 };
 
@@ -658,10 +714,12 @@ document.getElementById('btn-modal-delete-biz').addEventListener('click', () => 
   if (id) deleteBusiness(id);
 });
 
-window.openBusinessModal = (id = null) => {
+window.openBusinessModal = async (id = null) => {
   document.getElementById('biz-form').reset();
   document.getElementById('biz-id').value = id || '';
   const delBtn = document.getElementById('btn-modal-delete-biz');
+
+  if (!discordRolesList.length) await loadDiscordRoles();
 
   if (id) {
     const b = businesses.find((x) => x.id === id);
@@ -671,11 +729,10 @@ window.openBusinessModal = (id = null) => {
     delBtn.classList.remove('hidden');
     document.getElementById('biz-name').value = b.name;
     document.getElementById('biz-price').value = b.price;
-    document.getElementById('biz-owner-name').value = b.owner_name || '';
     document.getElementById('biz-owner-discord').value = b.owner_discord_id || '';
     document.getElementById('biz-jefe-discord').value = b.jefe_discord_id || '';
     document.getElementById('biz-subboss-discord').value = b.subboss_discord_id || '';
-    document.getElementById('biz-discord-role').value = b.discord_role_id || '';
+    fillDiscordRoleSelect('biz-discord-role', b.discord_role_id || '', b.id);
     document.getElementById('biz-renewal').value = b.renewal_date || '';
     document.getElementById('biz-capital').value = b.capital || 0;
     document.getElementById('biz-encargado').value = b.encargado_user_id || '';
@@ -685,6 +742,7 @@ window.openBusinessModal = (id = null) => {
     document.getElementById('biz-modal-title').textContent = '🏪 Nuevo Negocio';
     document.getElementById('btn-submit-biz').textContent = 'Crear Negocio';
     delBtn.classList.add('hidden');
+    fillDiscordRoleSelect('biz-discord-role', '', null);
     document.getElementById('biz-renewal').value = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
     document.getElementById('biz-capital').value = 0;
     document.getElementById('biz-portal-active').checked = false;
@@ -703,12 +761,18 @@ document.getElementById('biz-form').addEventListener('submit', async (e) => {
   const hasAny = Boolean(ownerId || jefeId || subbossId);
 
   if (portalActive && !hasAny) return showToast('Ingresa al menos una ID de Discord (Dueño, Jefe o Sub-jefe) para activar el portal.');
-  if (hasAny && !bizRoleId) { document.getElementById('biz-discord-role').focus(); return showToast('Ingresa el ID del Rol del Negocio.'); }
+  if (hasAny && !bizRoleId) { document.getElementById('biz-discord-role').focus(); return showToast('Selecciona el Rol del Negocio en Discord.'); }
+
+  const existingBiz = id ? businesses.find((x) => x.id === Number(id)) : null;
+  const idsChanged = !existingBiz ||
+    existingBiz.owner_discord_id !== ownerId ||
+    existingBiz.jefe_discord_id !== jefeId ||
+    existingBiz.subboss_discord_id !== subbossId;
 
   const payload = {
     name: document.getElementById('biz-name').value.trim(),
     price: Number(document.getElementById('biz-price').value || 0),
-    owner_name: document.getElementById('biz-owner-name').value.trim(),
+    owner_name: hasAny ? (idsChanged ? '' : (existingBiz?.owner_name || '')) : '',
     owner_discord_id: ownerId,
     jefe_discord_id: jefeId,
     subboss_discord_id: subbossId,
@@ -724,21 +788,24 @@ document.getElementById('biz-form').addEventListener('submit', async (e) => {
     const res = id
       ? await api(`/api/businesses/${id}`, { method: 'PUT', body: JSON.stringify(payload) })
       : await api('/api/businesses', { method: 'POST', body: JSON.stringify(payload) });
-    closeModal('biz-modal'); showBotFeedback(res.message, res.discordSync); await loadBusinesses();
+    closeModal('biz-modal');
+    showBotFeedback(res.message, res.discordSync);
+    await Promise.allSettled([loadBusinesses(), loadDiscordRoles()]);
   } catch (err) { showToast(err.message); }
 });
 
 // MODAL MANDOS Y EQUIPO
-window.openRolesStaffModal = (bizId) => {
+window.openRolesStaffModal = async (bizId) => {
   const b = businesses.find((x) => x.id === bizId);
   if (!b) return;
+  if (!discordRolesList.length) await loadDiscordRoles();
+
   document.getElementById('rs-biz-id').value = b.id;
   document.getElementById('rs-modal-title').textContent = `👥 Mandos y Equipo · ${b.name}`;
-  document.getElementById('rs-owner-name').value = b.owner_name || '';
   document.getElementById('rs-owner-discord').value = b.owner_discord_id || '';
   document.getElementById('rs-jefe-discord').value = b.jefe_discord_id || '';
   document.getElementById('rs-subboss-discord').value = b.subboss_discord_id || '';
-  document.getElementById('rs-boss-role').value = b.discord_role_id || '';
+  fillDiscordRoleSelect('rs-boss-role', b.discord_role_id || '', b.id);
   modalWorkers = (b.workers || []).map((w) => ({ discord_id: w.discord_id, name: w.name || '', role: w.role || 'Empleado' }));
   renderModalWorkers();
   document.getElementById('roles-staff-modal').classList.remove('hidden');
@@ -769,20 +836,31 @@ document.getElementById('btn-add-worker').addEventListener('click', () => {
 });
 
 document.getElementById('btn-save-rs').addEventListener('click', async () => {
-  const id = document.getElementById('rs-biz-id').value;
+  const id = Number(document.getElementById('rs-biz-id').value);
+  const existingBiz = businesses.find((x) => x.id === id);
+  const ownerId = document.getElementById('rs-owner-discord').value.replace(/\D/g, '');
+  const jefeId = document.getElementById('rs-jefe-discord').value.replace(/\D/g, '');
+  const subbossId = document.getElementById('rs-subboss-discord').value.replace(/\D/g, '');
+  const idsChanged = !existingBiz ||
+    existingBiz.owner_discord_id !== ownerId ||
+    existingBiz.jefe_discord_id !== jefeId ||
+    existingBiz.subboss_discord_id !== subbossId;
+
   try {
     const res = await api(`/api/businesses/${id}/roles-staff`, {
       method: 'PUT',
       body: JSON.stringify({
-        owner_name: document.getElementById('rs-owner-name').value.trim(),
-        owner_discord_id: document.getElementById('rs-owner-discord').value.trim(),
-        jefe_discord_id: document.getElementById('rs-jefe-discord').value.trim(),
-        subboss_discord_id: document.getElementById('rs-subboss-discord').value.trim(),
+        owner_name: (ownerId || jefeId || subbossId) ? (idsChanged ? '' : (existingBiz?.owner_name || '')) : '',
+        owner_discord_id: ownerId,
+        jefe_discord_id: jefeId,
+        subboss_discord_id: subbossId,
         discord_role_id: document.getElementById('rs-boss-role').value.trim(),
         workers: modalWorkers
       })
     });
-    closeModal('roles-staff-modal'); showBotFeedback(res.message, res.discordSync);
+    closeModal('roles-staff-modal');
+    showBotFeedback(res.message, res.discordSync);
+    await Promise.allSettled([loadBusinesses(), loadDiscordRoles()]);
   } catch (err) { showToast(err.message); }
 });
 
@@ -986,7 +1064,7 @@ window.deleteReportBatch = async (idsCsv) => {
 };
 
 // ========================
-// ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES + VISTA PREVIA DISCORD + PUBLICACIÓN BOT)
+// ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES)
 // ========================
 
 async function loadEventsChannel() {
@@ -1045,7 +1123,6 @@ function renderAdminEventsList() {
           </div>
           ${eventStatusPill(e.status)}
         </div>
-
         <div class="admin-ev-body">
           <div>
             <div class="dc-preview-label">ASÍ SE VERÁ EN DISCORD</div>
@@ -1058,7 +1135,6 @@ function renderAdminEventsList() {
               ${imgHtml}
             </div>
           </div>
-
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div style="background:var(--input); border:1px solid var(--border); border-radius:12px; padding:14px;">
               <div style="font-size:0.76rem; font-weight:800; letter-spacing:0.06em; color:var(--muted); text-transform:uppercase; margin-bottom:8px;">DETALLES DE REVISIÓN</div>
@@ -1066,14 +1142,11 @@ function renderAdminEventsList() {
               <div style="font-size:0.88rem;"><span class="muted">Nota Admin:</span> ${e.admin_notes ? escapeHtml(e.admin_notes) : '<span class="muted">—</span>'}</div>
               ${e.reviewed_by ? `<div class="muted" style="font-size:0.8rem; margin-top:5px;">Revisado por: ${escapeHtml(e.reviewed_by)}</div>` : ''}
             </div>
-
             <div class="action-group" style="flex-direction:column;">
               ${isPending || e.status === 'Rechazado'
                 ? `<button class="btn btn-green btn-full" type="button" onclick="reviewEvent(${e.id}, 'Aprobado')">✅ Autorizar y Publicar en Discord</button>`
                 : `<button class="btn btn-blue btn-full" type="button" onclick="reviewEvent(${e.id}, 'Aprobado')">🔁 Re-enviar a Discord</button>`}
-              ${e.status !== 'Rechazado'
-                ? `<button class="btn btn-yellow btn-full" type="button" onclick="reviewEvent(${e.id}, 'Rechazado')">✕ Rechazar Solicitud</button>`
-                : ''}
+              ${e.status !== 'Rechazado' ? `<button class="btn btn-yellow btn-full" type="button" onclick="reviewEvent(${e.id}, 'Rechazado')">✕ Rechazar Solicitud</button>` : ''}
               <button class="btn btn-red btn-full" type="button" onclick="deleteAdminEvent(${e.id})">🗑️ Eliminar</button>
             </div>
           </div>
@@ -1267,7 +1340,7 @@ function renderBusinessOverview() {
   applyStatusBadge(document.getElementById('bp-ov-status'), b.status);
 
   document.getElementById('bp-ov-name').textContent = b.name;
-  document.getElementById('bp-ov-owner').textContent = b.owner_name || 'Sin dueño asignado';
+  document.getElementById('bp-ov-owner').textContent = b.owner_name || b.owner_discord_id || 'Sin dueño asignado';
   document.getElementById('bp-ov-renewal').textContent = `📅 ${fmtDate(b.renewal_date)}`;
   document.getElementById('bp-ov-days').textContent = b.days_left === null ? '—' : b.days_left >= 0 ? `${b.days_left} días` : `Vencido (${Math.abs(b.days_left)}d)`;
   document.getElementById('bp-ov-capital').textContent = fmtMoney(b.capital);
@@ -1414,7 +1487,7 @@ window.deleteSale = async (saleId) => {
   catch (err) { showToast(err.message); }
 };
 
-// SOLICITAR EVENTO (COMPOSER + DRAG&DROP + VISTA PREVIA DISCORD EN VIVO)
+// SOLICITAR EVENTO
 function updateEventComposerPreview() {
   const title = (document.getElementById('ev-title').value || '').trim();
   const desc = (document.getElementById('ev-desc').value || '').trim();
@@ -1634,7 +1707,12 @@ window.removeTeamMember = async (discordId) => {
 };
 
 // TIEMPO REAL
-socket.on('businesses:updated', () => { if (activePortal === 'admin') loadBusinesses(); });
+socket.on('businesses:updated', () => {
+  if (activePortal === 'admin') {
+    loadBusinesses();
+    if (isPrincipal()) loadDiscordRoles();
+  }
+});
 socket.on('panel:updated', ({ businessId }) => { if (activePortal === 'business' && Number(businessId) === Number(activeBizId)) loadBusinessPanelAll(); });
 socket.on('banner:updated', () => loadBannerState());
 socket.on('events:updated', () => {

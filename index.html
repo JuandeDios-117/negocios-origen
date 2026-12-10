@@ -273,7 +273,7 @@
         </div>
       </section>
 
-      <!-- ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES · CON VISTA PREVIA DE DISCORD Y PUBLICACIÓN POR BOT) -->
+      <!-- ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES) -->
       <section id="aview-eventos" class="aview anim-fade hidden">
         <div class="toolbar">
           <div>
@@ -543,7 +543,7 @@
         </div>
       </section>
 
-      <!-- MI NEGOCIO: SOLICITAR EVENTO (ESTILO DISCORD + VISTA PREVIA EN VIVO) -->
+      <!-- MI NEGOCIO: SOLICITAR EVENTO -->
       <section id="bview-evento" class="bview anim-fade hidden">
         <h1 class="biz-page-title" style="letter-spacing:0.01em;">SOLICITAR EVENTO</h1>
         <p class="biz-page-sub">Redacta tu anuncio y los encargados lo publicarán en Discord.</p>
@@ -660,7 +660,7 @@
             <form id="bp-team-form" autocomplete="off">
               <div class="form-grid">
                 <div class="form-group"><label for="tm-discord">ID de Discord *</label><input type="text" id="tm-discord" name="f_tm_id" autocomplete="off" spellcheck="false" placeholder="Ej. 849201938475629182" required /></div>
-                <div class="form-group"><label for="tm-name">Nombre / Alias</label><input type="text" id="tm-name" name="f_tm_nm" autocomplete="off" placeholder="Nombre del miembro" /></div>
+                <div class="form-group"><label for="tm-name">Nombre / Alias (opcional)</label><input type="text" id="tm-name" name="f_tm_nm" autocomplete="off" placeholder="Se detecta de Discord si lo dejas vacío" /></div>
                 <div class="form-group">
                   <label for="tm-role">Rango en el Negocio</label>
                   <select id="tm-role">
@@ -681,7 +681,7 @@
     </main>
   </div>
 
-  <!-- MODAL NUEVO / EDITAR NEGOCIO -->
+  <!-- MODAL NUEVO / EDITAR NEGOCIO (SOLO IDS DE AUTORIDAD + SELECTOR DE ROLES DE DISCORD) -->
   <div id="biz-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
@@ -696,22 +696,29 @@
             <div class="form-group"><label for="biz-price">⚡ PRECIO MENSUAL (XP) *</label><input type="number" id="biz-price" name="nb_price_nofill" autocomplete="off" min="0" step="1" placeholder="Ej. 1000" required /></div>
           </div>
 
-          <div class="form-group"><label for="biz-owner-name">👤 NOMBRE DEL DUEÑO (IC / OOC)</label><input type="text" id="biz-owner-name" name="nb_oname_nofill" autocomplete="off" placeholder="Déjalo vacío si el negocio está disponible" /></div>
-
           <div class="authority-box">
-            <div class="authority-title">👑 AUTORIDADES DEL NEGOCIO (IDS DE DISCORD)</div>
+            <div class="authority-title">👑 AUTORIDADES DEL NEGOCIO (SOLO IDS DE DISCORD)</div>
             <div class="form-grid-3">
               <div class="form-group" style="margin-bottom:0;"><label for="biz-owner-discord">👑 ID DUEÑO</label><input type="text" id="biz-owner-discord" name="nb_oid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
               <div class="form-group" style="margin-bottom:0;"><label for="biz-jefe-discord">⭐ ID JEFE</label><input type="text" id="biz-jefe-discord" name="nb_jid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
               <div class="form-group" style="margin-bottom:0;"><label for="biz-subboss-discord">🛡️ ID SUB-JEFE</label><input type="text" id="biz-subboss-discord" name="nb_sid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
             </div>
-            <div class="form-hint" style="margin-top:10px;">Los tres tienen autoridad dentro del panel del negocio. Al guardar, el bot entrega automáticamente sus roles en Discord.</div>
+            <div class="form-hint" style="margin-top:10px;">Los tres tienen todos los permisos dentro de su negocio (excepto renovar o ajustar capital). El bot detecta automáticamente su usuario y les asigna sus roles al entrar.</div>
           </div>
 
-          <div class="form-group"><label for="biz-discord-role">🛡️ ID DEL ROL DEL NEGOCIO (DISCORD)</label><input type="text" id="biz-discord-role" name="nb_role_nofill" autocomplete="off" spellcheck="false" placeholder="Ej. 1484372166588895252" /></div>
+          <div class="form-group">
+            <label for="biz-discord-role">🛡️ ROL DEL NEGOCIO (DISCORD)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="biz-discord-role" style="flex:1;">
+                <option value="">— Selecciona un rol libre de Discord —</option>
+              </select>
+              <button class="btn btn-sm" type="button" title="Actualizar roles desde Discord" onclick="loadDiscordRoles(true)">🔄</button>
+            </div>
+            <div class="form-hint">Solo aparecen roles debajo del rango del bot que no estén usados por otro negocio.</div>
+          </div>
 
           <div id="biz-auto-role-info" class="auto-role-callout hidden">
-            <strong>🤖 Roles automáticos activos:</strong> Dueño y Jefe recibirán el <strong>Rol de Jefe Global + Rol del Negocio</strong>; el Sub-jefe recibirá el <strong>Rol de Sub-jefe Global + Rol del Negocio</strong>.
+            <strong>🤖 Roles automáticos activos:</strong> Dueño y Jefe recibirán el <strong>Rol de Jefe Global + Rol del Negocio</strong>; el Sub-jefe recibirá el <strong>Rol de Sub-jefe Global + Rol del Negocio</strong>. Si alguno aún no entra al Discord, el bot se los pondrá automáticamente cuando entre.
           </div>
 
           <div class="form-grid">
@@ -751,21 +758,28 @@
       </div>
       <div class="modal-body">
         <input type="hidden" id="rs-biz-id" />
-        <div class="form-grid">
-          <div class="form-group"><label for="rs-owner-name">👤 Nombre del Dueño</label><input type="text" id="rs-owner-name" name="rs_onm_nofill" autocomplete="off" /></div>
-          <div class="form-group"><label for="rs-boss-role">🛡️ ID Rol del Negocio</label><input type="text" id="rs-boss-role" name="rs_rol_nofill" autocomplete="off" /></div>
+
+        <div class="form-group">
+          <label for="rs-boss-role">🛡️ Rol del Negocio (Discord)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="rs-boss-role" style="flex:1;">
+              <option value="">— Selecciona un rol libre de Discord —</option>
+            </select>
+            <button class="btn btn-sm" type="button" title="Actualizar roles desde Discord" onclick="loadDiscordRoles(true)">🔄</button>
+          </div>
         </div>
+
         <div class="form-grid-3">
-          <div class="form-group"><label for="rs-owner-discord">👑 ID Dueño</label><input type="text" id="rs-owner-discord" name="rs_oid_nofill" autocomplete="off" /></div>
-          <div class="form-group"><label for="rs-jefe-discord">⭐ ID Jefe</label><input type="text" id="rs-jefe-discord" name="rs_jid_nofill" autocomplete="off" /></div>
-          <div class="form-group"><label for="rs-subboss-discord">🛡️ ID Sub-jefe</label><input type="text" id="rs-subboss-discord" name="rs_sid_nofill" autocomplete="off" /></div>
+          <div class="form-group"><label for="rs-owner-discord">👑 ID Dueño</label><input type="text" id="rs-owner-discord" name="rs_oid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
+          <div class="form-group"><label for="rs-jefe-discord">⭐ ID Jefe</label><input type="text" id="rs-jefe-discord" name="rs_jid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
+          <div class="form-group"><label for="rs-subboss-discord">🛡️ ID Sub-jefe</label><input type="text" id="rs-subboss-discord" name="rs_sid_nofill" autocomplete="off" spellcheck="false" placeholder="ID Discord" /></div>
         </div>
 
         <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:6px;">
           <label style="font-size:0.8rem; font-weight:700; text-transform:uppercase; display:block; margin-bottom:9px;">👥 Equipo Adicional (IDs de Discord)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
             <input type="text" id="rs-new-worker-id" name="rs_wid_nofill" autocomplete="off" placeholder="ID Discord" style="flex:1; min-width:165px;" />
-            <input type="text" id="rs-new-worker-name" name="rs_wnm_nofill" autocomplete="off" placeholder="Nombre" style="flex:1; min-width:130px;" />
+            <input type="text" id="rs-new-worker-name" name="rs_wnm_nofill" autocomplete="off" placeholder="Nombre (opcional)" style="flex:1; min-width:130px;" />
             <select id="rs-new-worker-role" style="width:145px;"><option value="Empleado">Empleado</option><option value="Sub-jefe">Sub-jefe</option></select>
             <button id="btn-add-worker" class="btn btn-white" type="button">＋ Añadir</button>
           </div>
