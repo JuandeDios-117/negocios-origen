@@ -1895,6 +1895,7 @@ app.get('/api/panel/:id/overview', requireAuth, async (req, res) => {
   }
 });
 
+// AJUSTE DE CAPITAL: EXCLUSIVO PARA ENCARGADO PRINCIPAL / OWNER
 app.post('/api/panel/:id/capital', requireAuth, requirePrincipal, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
@@ -1928,6 +1929,7 @@ app.post('/api/panel/:id/capital', requireAuth, requirePrincipal, async (req, re
   }
 });
 
+// ÍTEMS DE CALCULADORA: LECTURA PARA EL NEGOCIO · CREAR/EDITAR/ELIMINAR SOLO ENCARGADO PRINCIPAL
 app.get('/api/panel/:id/items', requireAuth, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
@@ -1945,11 +1947,11 @@ app.get('/api/panel/:id/items', requireAuth, async (req, res) => {
   }
 });
 
-app.post('/api/panel/:id/items', requireAuth, async (req, res) => {
+app.post('/api/panel/:id/items', requireAuth, requirePrincipal, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
-    const access = await getUserBusinessAccess(req.user, businessId);
-    if (!access.allowed || !access.canManage) return res.status(403).json({ error: 'No tienes permiso para configurar la calculadora.' });
+    const biz = await fetchBusinessById(businessId);
+    if (!biz) return res.status(404).json({ error: 'Negocio no encontrado.' });
 
     const name = (req.body.name || '').trim();
     const category = (req.body.category || 'General').trim() || 'General';
@@ -1968,12 +1970,10 @@ app.post('/api/panel/:id/items', requireAuth, async (req, res) => {
   }
 });
 
-app.put('/api/panel/:id/items/:itemId', requireAuth, async (req, res) => {
+app.put('/api/panel/:id/items/:itemId', requireAuth, requirePrincipal, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
     const itemId = Number(req.params.itemId);
-    const access = await getUserBusinessAccess(req.user, businessId);
-    if (!access.allowed || !access.canManage) return res.status(403).json({ error: 'No tienes permiso para editar ítems.' });
 
     const name = (req.body.name || '').trim();
     const category = (req.body.category || 'General').trim() || 'General';
@@ -1992,12 +1992,10 @@ app.put('/api/panel/:id/items/:itemId', requireAuth, async (req, res) => {
   }
 });
 
-app.delete('/api/panel/:id/items/:itemId', requireAuth, async (req, res) => {
+app.delete('/api/panel/:id/items/:itemId', requireAuth, requirePrincipal, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
     const itemId = Number(req.params.itemId);
-    const access = await getUserBusinessAccess(req.user, businessId);
-    if (!access.allowed || !access.canManage) return res.status(403).json({ error: 'No tienes permiso para eliminar ítems.' });
 
     await db.execute({ sql: 'DELETE FROM business_items WHERE id = ? AND business_id = ?', args: [itemId, businessId] });
     io.emit('panel:updated', { businessId });

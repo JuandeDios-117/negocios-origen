@@ -1346,7 +1346,7 @@ function renderBusinessOverview() {
   document.getElementById('bp-ov-capital').textContent = fmtMoney(b.capital);
   document.getElementById('bp-ov-xp').textContent = fmtXP(b.price);
 
-  // Renovación y Ajuste de Capital: ocultos para Dueños, Jefes, Sub-jefes y Empleados
+  // Renovación, Ajuste de Capital e Ítems de Calculadora: exclusivos de Encargado Principal / Propietario
   document.getElementById('bp-renew-card').classList.toggle('hidden', !canEditCapitalOrRenew);
   document.getElementById('bp-capital-card').classList.toggle('hidden', !canEditCapitalOrRenew);
   if (canEditCapitalOrRenew) {
@@ -1355,8 +1355,8 @@ function renderBusinessOverview() {
       ? `<button class="btn btn-green" type="button" onclick="renewBusiness(${b.id}, 30)">🔄 Renovar +30 días</button>` : '<span class="pill pill-gray">Disponible</span>';
   }
 
-  document.getElementById('bp-item-form-card').classList.toggle('hidden', !canManage);
-  document.getElementById('th-item-actions').classList.toggle('hidden', !canManage);
+  document.getElementById('bp-item-form-card').classList.toggle('hidden', !canEditCapitalOrRenew);
+  document.getElementById('th-item-actions').classList.toggle('hidden', !canEditCapitalOrRenew);
   document.getElementById('th-sale-del').classList.toggle('hidden', !canManage);
   document.getElementById('bp-team-form-card').classList.toggle('hidden', !canManage);
   document.getElementById('th-team-actions').classList.toggle('hidden', !canManage);
@@ -1400,7 +1400,7 @@ function renderCalculatorItems() {
   const filtered = bpItems.filter((i) => (!cat || i.category === cat) && (!q || `${i.name} ${i.category}`.toLowerCase().includes(q)));
 
   const grid = document.getElementById('calc-items-grid');
-  if (!bpItems.length) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:30px;">Añade ítems en <strong>Ajustes</strong> para usar la calculadora.</div>'; return; }
+  if (!bpItems.length) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:30px;">Aún no hay ítems configurados para este negocio.</div>'; return; }
   if (!filtered.length) { grid.innerHTML = '<div class="muted" style="grid-column:1/-1; text-align:center; padding:26px;">Sin coincidencias.</div>'; return; }
   grid.innerHTML = filtered.map((it) => `
     <button class="calc-item-btn" type="button" onclick="addToCart(${it.id})">
@@ -1588,19 +1588,19 @@ document.getElementById('bp-event-form').addEventListener('submit', async (e) =>
   } catch (err) { showToast(err.message); }
 });
 
-// AJUSTES CALCULADORA
+// AJUSTES CALCULADORA (SOLO ENCARGADO PRINCIPAL / PROPIETARIO PUEDE EDITAR)
 function renderBusinessSettingsItems() {
-  const canManage = bpOverview?.access?.canManage;
+  const canEditItems = Boolean(bpOverview?.access?.isPrincipalAdmin && isPrincipal());
   document.getElementById('bp-items-count').textContent = bpItems.length;
   const tbody = document.getElementById('bp-items-tbody');
-  if (!bpItems.length) { tbody.innerHTML = `<tr><td colspan="${canManage ? 6 : 5}" class="empty-cell">Sin ítems configurados.</td></tr>`; return; }
+  if (!bpItems.length) { tbody.innerHTML = `<tr><td colspan="${canEditItems ? 6 : 5}" class="empty-cell">Sin ítems configurados.</td></tr>`; return; }
   tbody.innerHTML = bpItems.map((it) => `<tr>
     <td><strong>${escapeHtml(it.name)}</strong></td>
     <td><span class="pill pill-gray">${escapeHtml(it.category)}</span></td>
     <td>${fmtMoney(it.cost_price)}</td>
     <td><strong style="color:#34d399;">${fmtMoney(it.sell_price)}</strong></td>
     <td><strong style="color:var(--purple);">${fmtMoney(it.profit)}</strong></td>
-    ${canManage ? `<td><div class="action-group"><button class="btn btn-sm" onclick="editItem(${it.id})">✏️</button><button class="btn btn-red btn-sm" onclick="deleteItem(${it.id})">🗑️</button></div></td>` : ''}
+    ${canEditItems ? `<td><div class="action-group"><button class="btn btn-sm" onclick="editItem(${it.id})">✏️</button><button class="btn btn-red btn-sm" onclick="deleteItem(${it.id})">🗑️</button></div></td>` : ''}
   </tr>`).join('');
 }
 
