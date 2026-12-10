@@ -81,7 +81,7 @@
         <div class="sb-section-label">OPERACIONES</div>
         <nav class="sb-nav">
           <button class="sb-btn" id="atab-informes" data-aview="informes"><span class="sb-btn-left">📝 Informes Semanales</span></button>
-          <button class="sb-btn" id="atab-eventos" data-aview="eventos">
+          <button class="sb-btn hidden" id="atab-eventos" data-aview="eventos">
             <span class="sb-btn-left">🎉 Eventos</span>
             <span id="badge-events" class="sb-badge hidden">0</span>
           </button>
@@ -273,25 +273,35 @@
         </div>
       </section>
 
-      <!-- ADMIN: EVENTOS -->
+      <!-- ADMIN: EVENTOS (SOLO ENCARGADOS PRINCIPALES · CON VISTA PREVIA DE DISCORD Y PUBLICACIÓN POR BOT) -->
       <section id="aview-eventos" class="aview anim-fade hidden">
         <div class="toolbar">
-          <div><h1 class="biz-page-title" style="font-size:1.55rem;">🎉 Solicitudes de Eventos</h1><p class="muted">Eventos solicitados por los negocios desde su panel.</p></div>
+          <div>
+            <h1 class="biz-page-title" style="font-size:1.65rem;">🎉 SOLICITUDES DE EVENTOS</h1>
+            <p class="muted">Revisa cómo quedará el anuncio en Discord y autorízalo para que el bot lo publique automáticamente.</p>
+          </div>
           <div class="filter-pills">
             <button class="filter-pill active" data-evfilter="todos">Todos</button>
             <button class="filter-pill" data-evfilter="Pendiente">Pendientes</button>
-            <button class="filter-pill" data-evfilter="Aprobado">Aprobados</button>
+            <button class="filter-pill" data-evfilter="Aprobado">Publicados</button>
             <button class="filter-pill" data-evfilter="Rechazado">Rechazados</button>
           </div>
         </div>
+
         <div class="panel-card">
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Negocio / Solicitante</th><th>Evento &amp; Descripción</th><th>Fecha / Hora / Lugar</th><th>Estado</th><th>Respuesta Admin</th><th id="th-ev-actions" class="hidden">Acciones</th></tr></thead>
-              <tbody id="admin-events-tbody"></tbody>
-            </table>
+          <div class="panel-head">
+            <div>
+              <h3>📢 Canal de Discord para Publicar Eventos</h3>
+              <span class="muted">Al autorizar un evento, el bot enviará el mensaje y su imagen directamente a este canal.</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="ev-channel-input" name="f_ev_chan_nofill" autocomplete="off" placeholder="ID del canal de Discord" style="width:240px;" />
+              <button class="btn btn-white btn-sm" type="button" id="btn-save-ev-channel">💾 Guardar Canal</button>
+            </div>
           </div>
         </div>
+
+        <div id="admin-events-list"></div>
       </section>
 
       <!-- ADMIN: COMUNICADOS & LOGS -->
@@ -437,7 +447,7 @@
       <!-- MI NEGOCIO: INICIO -->
       <section id="bview-inicio" class="bview anim-fade">
         <h1 class="biz-page-title">Mi Negocio</h1>
-        <p class="biz-page-sub">Resumen general de tu negocio, vencimiento, capital y rendimiento.</p>
+        <p class="biz-page-sub">Resumen general de tu negocio, órdenes, ventas y rendimiento semanal.</p>
 
         <div class="biz-summary-card">
           <div class="biz-summary-top">
@@ -455,7 +465,7 @@
           </div>
         </div>
 
-        <!-- SOLO ENCARGADO PRINCIPAL / PROPIETARIO -->
+        <!-- EXCLUSIVO ENCARGADO PRINCIPAL / PROPIETARIO -->
         <div id="bp-renew-card" class="biz-bar-card hidden" style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
           <div style="display:flex; align-items:center; gap:13px;">
             <span style="color:#34d399; font-size:1.25rem;">🔄</span>
@@ -533,28 +543,85 @@
         </div>
       </section>
 
-      <!-- MI NEGOCIO: SOLICITAR EVENTO -->
+      <!-- MI NEGOCIO: SOLICITAR EVENTO (ESTILO DISCORD + VISTA PREVIA EN VIVO) -->
       <section id="bview-evento" class="bview anim-fade hidden">
-        <h1 class="biz-page-title">Solicitar Evento</h1>
-        <p class="biz-page-sub">Envía tu solicitud directamente al apartado de Eventos en Administración.</p>
-        <div class="panel-card">
-          <div class="panel-head"><h3>🎉 Nueva Solicitud de Evento</h3></div>
-          <div class="panel-body">
-            <form id="bp-event-form" autocomplete="off">
-              <div class="form-grid">
-                <div class="form-group"><label for="ev-title">Título del Evento *</label><input type="text" id="ev-title" name="f_ev_t" autocomplete="off" placeholder="Ej. Car Meet, Fiesta Temática..." required /></div>
-                <div class="form-group"><label for="ev-date">Fecha Propuesta *</label><input type="date" id="ev-date" name="f_ev_d" autocomplete="off" required /></div>
-                <div class="form-group"><label for="ev-time">Hora</label><input type="text" id="ev-time" name="f_ev_h" autocomplete="off" placeholder="Ej. 21:00 MX" /></div>
-                <div class="form-group"><label for="ev-location">Ubicación</label><input type="text" id="ev-location" name="f_ev_l" autocomplete="off" placeholder="Ej. Instalaciones del local" /></div>
+        <h1 class="biz-page-title" style="letter-spacing:0.01em;">SOLICITAR EVENTO</h1>
+        <p class="biz-page-sub">Redacta tu anuncio y los encargados lo publicarán en Discord.</p>
+
+        <div class="ev-composer-grid">
+          <div>
+            <div class="panel-card">
+              <div class="panel-body">
+                <form id="bp-event-form" autocomplete="off">
+                  <div class="form-group">
+                    <label for="ev-title">TÍTULO</label>
+                    <input type="text" id="ev-title" name="f_ev_t_nofill" autocomplete="off" placeholder="Título del evento..." />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="ev-desc">MENSAJE</label>
+                    <textarea id="ev-desc" name="f_ev_desc_nofill" autocomplete="off" rows="7" placeholder="Usa # ## -# ** * __ ~~ > - para dar formato..."></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>🖼️ IMAGEN (OPCIONAL)</label>
+                    <input type="file" id="ev-file" accept="image/png,image/jpeg,image/gif,image/webp" class="hidden" />
+                    <div id="ev-dropzone" class="ev-dropzone">
+                      <div class="ev-dropzone-icon">⬆️</div>
+                      <div class="ev-dropzone-title">Arrastra una imagen o haz clic para seleccionar</div>
+                      <div class="ev-dropzone-sub">PNG, JPG, GIF, WebP · máx 4MB</div>
+                    </div>
+                    <div id="ev-file-badge" class="ev-file-badge hidden">
+                      <span id="ev-file-name">Imagen cargada</span>
+                      <button type="button" class="btn btn-red btn-sm" id="ev-clear-img">✕ Quitar</button>
+                    </div>
+                    <input type="text" id="ev-image-url" name="f_ev_url_nofill" autocomplete="off" placeholder="...o pega una URL: https://..." />
+                  </div>
+
+                  <button type="submit" class="btn btn-white">📅 Solicitar Evento</button>
+                </form>
               </div>
-              <div class="form-group"><label for="ev-desc">Descripción</label><textarea id="ev-desc" name="f_ev_desc" autocomplete="off" rows="3" placeholder="Detalles, premios o apoyo requerido..."></textarea></div>
-              <button type="submit" class="btn btn-white">📨 Enviar Solicitud</button>
-            </form>
+            </div>
+
+            <div class="ev-format-card">
+              <div class="ev-format-title">FORMATO DISPONIBLE</div>
+              <div class="ev-format-grid">
+                <div class="ev-format-row"><span class="md-chip"># Título</span><span>Encabezado grande</span></div>
+                <div class="ev-format-row"><span class="md-chip">## Subtítulo</span><span>Encabezado medio</span></div>
+                <div class="ev-format-row"><span class="md-chip">-# Texto</span><span>Subtexto pequeño gris</span></div>
+                <div class="ev-format-row"><span class="md-chip">**negrita**</span><span>Texto en negrita</span></div>
+                <div class="ev-format-row"><span class="md-chip">*cursiva*</span><span>Texto en cursiva</span></div>
+                <div class="ev-format-row"><span class="md-chip">__subrayado__</span><span>Texto subrayado</span></div>
+                <div class="ev-format-row"><span class="md-chip">~~tachado~~</span><span>Texto tachado</span></div>
+                <div class="ev-format-row"><span class="md-chip">&gt; cita</span><span>Bloque de cita</span></div>
+                <div class="ev-format-row"><span class="md-chip">- lista</span><span>Punto de lista</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="dc-preview-label">VISTA PREVIA DISCORD</div>
+            <div class="dc-preview-box">
+              <div class="dc-bot-header">
+                <div class="dc-bot-avatar">📢</div>
+                <div class="dc-bot-name">Origen RP · Eventos <span class="dc-bot-tag">BOT</span></div>
+              </div>
+              <div id="ev-live-preview" class="dc-msg-body">
+                <span style="color:#949ba4;">Escribe algo para ver la vista previa...</span>
+              </div>
+              <div id="ev-live-img-wrap" class="hidden"></div>
+            </div>
           </div>
         </div>
+
         <div class="panel-card">
           <div class="panel-head"><h3>📋 Mis Solicitudes de Eventos</h3></div>
-          <div class="table-wrap"><table><thead><tr><th>Evento</th><th>Fecha / Hora</th><th>Solicitado por</th><th>Estado</th><th>Respuesta Admin</th></tr></thead><tbody id="bp-events-tbody"></tbody></table></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Título / Mensaje</th><th>Solicitado por</th><th>Estado</th><th>Respuesta Admin</th></tr></thead>
+              <tbody id="bp-events-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
