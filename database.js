@@ -24,12 +24,12 @@ async function initDB() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       label TEXT NOT NULL,
       role_id TEXT UNIQUE NOT NULL,
-      category TEXT NOT NULL DEFAULT 'jefe',
+      category TEXT NOT NULL DEFAULT 'negocio',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
 
-  // Censo general de negocios
+  // Censo general de negocios (con IDs independientes para Dueño, Jefe y Sub-jefe)
   await db.execute(`
     CREATE TABLE IF NOT EXISTS businesses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,6 +38,8 @@ async function initDB() {
       capital REAL NOT NULL DEFAULT 0,
       owner_name TEXT DEFAULT '',
       owner_discord_id TEXT DEFAULT '',
+      jefe_discord_id TEXT DEFAULT '',
+      subboss_discord_id TEXT DEFAULT '',
       renewal_date TEXT DEFAULT '',
       manual_available INTEGER NOT NULL DEFAULT 1,
       portal_active INTEGER NOT NULL DEFAULT 1,
@@ -99,7 +101,7 @@ async function initDB() {
     )
   `);
 
-  // Solicitudes de eventos enviadas a Administración -> Eventos
+  // Solicitudes de eventos
   await db.execute(`
     CREATE TABLE IF NOT EXISTS business_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,7 +123,7 @@ async function initDB() {
     )
   `);
 
-  // Informes semanales de encargados
+  // Informes semanales
   await db.execute(`
     CREATE TABLE IF NOT EXISTS weekly_reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -157,7 +159,7 @@ async function initDB() {
     )
   `);
 
-  // Configuración global (Banner de Comunicados + 12 Canales de Logs de Discord)
+  // Configuración global (Banner + 12 Canales de Logs)
   await db.execute(`
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
@@ -166,7 +168,6 @@ async function initDB() {
     )
   `);
 
-  // Inicializar banner y los 12 canales de logs vacíos si aún no existen
   const defaultBanner = JSON.stringify({
     type: 'info',
     title: '',
@@ -193,20 +194,20 @@ async function initDB() {
     sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('banner', ?)",
     args: [defaultBanner]
   });
-
   await db.execute({
     sql: "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('log_channels', ?)",
     args: [defaultLogChannels]
   });
+  await db.execute("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('expired_logged', '[]')");
 
-  // Migraciones seguras para bases ya creadas en Turso
+  // Migraciones seguras para tablas ya existentes en Turso
   const safeMigrations = [
     'ALTER TABLE businesses ADD COLUMN capital REAL NOT NULL DEFAULT 0',
     'ALTER TABLE businesses ADD COLUMN portal_active INTEGER NOT NULL DEFAULT 1',
-    "ALTER TABLE businesses ADD COLUMN business_type TEXT DEFAULT 'Sin categoría'",
     "ALTER TABLE businesses ADD COLUMN discord_role_id TEXT DEFAULT ''",
-    "ALTER TABLE businesses ADD COLUMN category_id TEXT DEFAULT ''",
-    "ALTER TABLE businesses ADD COLUMN sub_bosses_json TEXT NOT NULL DEFAULT '[]'"
+    "ALTER TABLE businesses ADD COLUMN sub_bosses_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE businesses ADD COLUMN jefe_discord_id TEXT DEFAULT ''",
+    "ALTER TABLE businesses ADD COLUMN subboss_discord_id TEXT DEFAULT ''"
   ];
 
   for (const sql of safeMigrations) {
