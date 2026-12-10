@@ -47,7 +47,6 @@ const LOG_CHANNEL_KEYS = [
 
 app.use(express.json({ limit: '10mb' }));
 
-// Archivos del frontend sin caché viejo
 app.get('/', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(__dirname, 'index.html'));
@@ -352,7 +351,7 @@ async function fetchBusinessById(id) {
 }
 
 // ========================
-// BOT DE DISCORD (ROLES AUTOMÁTICOS + AUTO-DETECCIÓN + LOGS + EVENTOS)
+// BOT DE DISCORD (ROLES + AUTO-DETECCIÓN + LOGS + EVENTOS)
 // ========================
 
 function isBotConfigured() {
@@ -374,11 +373,7 @@ async function discordApi(endpoint, method = 'GET', body = null) {
   const res = await fetch(`https://discord.com/api/v10${endpoint}`, opts);
   const text = await res.text();
   let json = null;
-  try {
-    json = text ? JSON.parse(text) : null;
-  } catch {
-    json = null;
-  }
+  try { json = text ? JSON.parse(text) : null; } catch { json = null; }
   return { ok: res.ok || res.status === 204, status: res.status, data: json };
 }
 
@@ -454,10 +449,7 @@ async function discordRoleRequest(method, discordUserId, roleId) {
   try {
     const r = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${cleanUser}/roles/${cleanRole}`, method);
     if (r.ok) return { ok: true };
-    return {
-      ok: false,
-      error: `Discord (${r.status}): ${r.data?.message || 'Sin permisos o usuario fuera del servidor'}`
-    };
+    return { ok: false, error: `Discord (${r.status}): ${r.data?.message || 'Sin permisos o usuario fuera del servidor'}` };
   } catch (err) {
     return { ok: false, error: `Error de red Discord: ${err.message}` };
   }
@@ -476,30 +468,21 @@ async function userHoldsGlobalRoleElsewhere(discordId, roleType, excludeBizId) {
     }
     if (roleType === 'boss') {
       const res = await db.execute({
-        sql: `SELECT id FROM businesses
-              WHERE (owner_discord_id = ? OR jefe_discord_id = ?)
-                AND manual_available = 0 AND id != ?
-              LIMIT 1`,
+        sql: `SELECT id FROM businesses WHERE (owner_discord_id = ? OR jefe_discord_id = ?) AND manual_available = 0 AND id != ? LIMIT 1`,
         args: [cleanId, cleanId, excludeBizId || -1]
       });
       return (res.rows || []).length > 0;
     }
     if (roleType === 'subboss') {
       const directRes = await db.execute({
-        sql: `SELECT id FROM businesses
-              WHERE subboss_discord_id = ? AND manual_available = 0 AND id != ?
-              LIMIT 1`,
+        sql: 'SELECT id FROM businesses WHERE subboss_discord_id = ? AND manual_available = 0 AND id != ? LIMIT 1',
         args: [cleanId, excludeBizId || -1]
       });
       if ((directRes.rows || []).length > 0) return true;
 
       const teamRes = await db.execute({
-        sql: `SELECT t.id
-              FROM business_team t
-              INNER JOIN businesses b ON b.id = t.business_id
-              WHERE t.discord_id = ? AND t.role IN ('Sub-jefe', 'Sub-usuario')
-                AND b.manual_available = 0 AND b.id != ?
-              LIMIT 1`,
+        sql: `SELECT t.id FROM business_team t INNER JOIN businesses b ON b.id = t.business_id
+              WHERE t.discord_id = ? AND t.role IN ('Sub-jefe', 'Sub-usuario') AND b.manual_available = 0 AND b.id != ? LIMIT 1`,
         args: [cleanId, excludeBizId || -1]
       });
       return (teamRes.rows || []).length > 0;
@@ -524,12 +507,10 @@ function collectBusinessRolePairs(biz, targetSet) {
     if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${ownerId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
     if (DISCORD_GLOBAL_OWNER_ROLE_ID) targetSet.add(`${ownerId}:${DISCORD_GLOBAL_OWNER_ROLE_ID}`);
   }
-
   if (jefeId) {
     if (bizRoleId) targetSet.add(`${jefeId}:${bizRoleId}`);
     if (DISCORD_GLOBAL_BOSS_ROLE_ID) targetSet.add(`${jefeId}:${DISCORD_GLOBAL_BOSS_ROLE_ID}`);
   }
-
   if (subbossId) {
     if (bizRoleId) targetSet.add(`${subbossId}:${bizRoleId}`);
     if (DISCORD_GLOBAL_SUBBOSS_ROLE_ID) targetSet.add(`${subbossId}:${DISCORD_GLOBAL_SUBBOSS_ROLE_ID}`);
@@ -547,9 +528,7 @@ function collectBusinessRolePairs(biz, targetSet) {
 }
 
 async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
-  if (!isBotConfigured()) {
-    return { configured: false, applied: 0, removed: 0, errors: [] };
-  }
+  if (!isBotConfigured()) return { configured: false, applied: 0, removed: 0, errors: [] };
 
   try {
     const desiredPairs = new Set();
@@ -559,8 +538,7 @@ async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
     collectBusinessRolePairs(oldBiz, previousPairs);
     collectBusinessRolePairs(newBiz, desiredPairs);
 
-    let applied = 0;
-    let removed = 0;
+    let applied = 0, removed = 0;
     const errors = [];
 
     for (const pair of previousPairs) {
@@ -591,7 +569,6 @@ async function syncBusinessRolesWithDiscord(oldBiz, newBiz) {
   }
 }
 
-// Revisa todos los negocios activos y arma el mapa: discordUserId -> Set(roleIds requeridos)
 async function buildRequiredRolesMapByUser(onlyUserId = null) {
   const filterId = onlyUserId ? String(onlyUserId).replace(/\D/g, '') : '';
   const allBizRes = await db.execute('SELECT * FROM businesses WHERE manual_available = 0');
@@ -628,7 +605,6 @@ async function buildRequiredRolesMapByUser(onlyUserId = null) {
   return userRolesMap;
 }
 
-// Asigna automáticamente cualquier rol faltante a un usuario específico (al iniciar sesión o al entrar al Discord)
 async function syncSingleUserRolesAcrossBusinesses(discordId) {
   const cleanId = String(discordId || '').replace(/\D/g, '');
   if (!cleanId || !isBotConfigured()) return { applied: 0 };
@@ -658,7 +634,6 @@ async function syncSingleUserRolesAcrossBusinesses(discordId) {
   }
 }
 
-// Escaneo periódico cada 2 minutos: detecta automáticamente a quienes entren al Discord con IDs registradas
 let isAutoSyncRunning = false;
 async function autoSyncAllActiveMembersRoles() {
   if (!isBotConfigured() || isAutoSyncRunning) return;
@@ -693,69 +668,247 @@ async function autoSyncAllActiveMembersRoles() {
   }
 }
 
-const LOG_EVENT_META = {
-  negocio_creado: { title: '🏪 Negocio creado', color: 0x38bdf8 },
-  negocio_entregado: { title: '🎉 Negocio entregado', color: 0x10b981 },
-  negocio_editado: { title: '✏️ Negocio editado', color: 0x3b82f6 },
-  negocio_renovado: { title: '🔄 Negocio renovado', color: 0x10b981 },
-  negocio_liberado: { title: '🔓 Negocio liberado', color: 0xf59e0b },
-  negocio_expirado: { title: '❌ Negocio expirado', color: 0xef4444 },
-  jefe_anadido: { title: '👑 Jefe añadido', color: 0x10b981 },
-  jefe_retirado: { title: '👑 Jefe retirado', color: 0xef4444 },
-  subusuario_anadido: { title: '👤 Empleado añadido', color: 0x10b981 },
-  subusuario_retirado: { title: '👤 Miembro retirado', color: 0xef4444 },
-  subjefe_ascendido: { title: '🛡️ Sub-jefe ascendido', color: 0x10b981 },
-  subjefe_degradado: { title: '🛡️ Sub-jefe degradado', color: 0xef4444 }
-};
+// ========================
+// LOGS DE DISCORD (FORMATO EXACTO DE ORIGEN RP · LOGS)
+// ========================
 
-async function sendDiscordLog(eventKey, { businessName, ownerLabel, renewalDate, actor, extraField = null }) {
+function formatActorForLog(actor) {
+  if (!actor) return '';
+  const cleanId = String(actor.discord_id || '').replace(/\D/g, '');
+  if (cleanId && cleanId !== '0') return `${actor.name} (<@${cleanId}>)`;
+  return actor.name || 'Sistema';
+}
+
+function formatMentionWithName(discordId, name = '') {
+  const cleanId = String(discordId || '').replace(/\D/g, '');
+  const cleanName = String(name || '').trim();
+  if (cleanId && cleanName) return `<@${cleanId}> (${cleanName})`;
+  if (cleanId) return `<@${cleanId}>`;
+  return cleanName || '—';
+}
+
+function buildEditChangesLines(oldBiz, newBiz) {
+  const lines = [];
+  const pushDiff = (label, a, b) => {
+    const vA = a === '' || a === null || a === undefined ? '—' : String(a);
+    const vB = b === '' || b === null || b === undefined ? '—' : String(b);
+    if (vA !== vB) lines.push(`**${label}:** \`${vA}\` → \`${vB}\``);
+  };
+
+  pushDiff('Nombre', oldBiz.name, newBiz.name);
+  pushDiff('Dueño', oldBiz.owner_name || '', newBiz.owner_name || '');
+  pushDiff('Renovación', oldBiz.renewal_date || '', newBiz.renewal_date || '');
+  if (Number(oldBiz.price || 0) !== Number(newBiz.price || 0)) {
+    pushDiff('Precio', `${Number(oldBiz.price || 0)} XP`, `${Number(newBiz.price || 0)} XP`);
+  }
+  if (Number(oldBiz.capital || 0) !== Number(newBiz.capital || 0)) {
+    pushDiff('Capital', `$${Number(oldBiz.capital || 0).toLocaleString('es-ES')}`, `$${Number(newBiz.capital || 0).toLocaleString('es-ES')}`);
+  }
+  pushDiff('Rol Discord', oldBiz.discord_role_id || '', newBiz.discord_role_id || '');
+  return lines;
+}
+
+async function sendDiscordLog(eventKey, data = {}) {
   if (!DISCORD_BOT_TOKEN) return;
   try {
     const channels = await getSetting('log_channels', {});
     const channelId = String(channels[eventKey] || '').replace(/\D/g, '');
     if (!channelId) return;
 
-    const meta = LOG_EVENT_META[eventKey] || { title: `📌 ${eventKey}`, color: 0x10b981 };
-    const fields = [
-      { name: '🏪 Negocio', value: String(businessName || '—'), inline: true },
-      { name: '👤 Dueño', value: String(ownerLabel || 'Disponible'), inline: true },
-      { name: '📅 Renovación', value: String(renewalDate || '—'), inline: true }
-    ];
+    const bizName = String(data.businessName || '—');
+    const ownerName = String(data.ownerName || 'Disponible');
+    const renewalDate = String(data.renewalDate || '—');
+    const actorLine = formatActorForLog(data.actor);
+    const embed = {
+      fields: [],
+      footer: { text: 'Origen RP · Logs' },
+      timestamp: new Date().toISOString()
+    };
 
-    if (extraField && extraField.name && extraField.value) {
-      fields.push({ name: extraField.name, value: String(extraField.value), inline: false });
+    switch (eventKey) {
+      case 'negocio_creado': {
+        embed.title = '🆕 Negocio creado';
+        embed.color = 0x22c55e;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Dueño', value: ownerName, inline: true },
+          { name: '💰 Precio', value: `${Number(data.price || 0)} XP`, inline: true },
+          { name: '📅 Renovación', value: renewalDate, inline: false }
+        );
+        const bossIds = [...new Set((data.bossIds || []).map((x) => String(x).replace(/\D/g, '')).filter(Boolean))];
+        if (bossIds.length > 0) {
+          embed.fields.push({ name: '👑 Jefes', value: bossIds.map((id) => `<@${id}>`).join(' '), inline: false });
+        }
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'negocio_entregado': {
+        embed.title = '🎉 Negocio entregado';
+        embed.color = 0x10b981;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Dueño', value: ownerName, inline: true },
+          { name: '📅 Renovación', value: renewalDate, inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'negocio_editado': {
+        embed.title = '✏️ Negocio editado';
+        embed.color = 0x3b82f6;
+        if (Array.isArray(data.changes) && data.changes.length > 0) {
+          embed.description = data.changes.join('\n');
+        }
+        embed.fields.push({ name: '🏪 Negocio', value: bizName, inline: false });
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'negocio_renovado': {
+        embed.title = '🔄 Negocio renovado';
+        embed.color = 0x22c55e;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Dueño', value: ownerName, inline: true },
+          { name: '📅 Nueva fecha', value: renewalDate, inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'negocio_liberado': {
+        embed.title = '🔓 Negocio liberado';
+        embed.color = 0xf59e0b;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Dueño anterior', value: ownerName, inline: true }
+        );
+        const affected = [...new Set((data.affectedIds || []).map((x) => String(x).replace(/\D/g, '')).filter(Boolean))];
+        if (affected.length > 0) {
+          embed.fields.push({ name: '👥 Miembros afectados', value: affected.map((id) => `<@${id}>`).join(' '), inline: false });
+        }
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'negocio_expirado': {
+        embed.title = '❌ Negocio expirado';
+        embed.color = 0xef4444;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Dueño', value: ownerName, inline: true },
+          { name: '📅 Vencía', value: renewalDate, inline: true }
+        );
+        break;
+      }
+
+      case 'jefe_anadido': {
+        embed.title = '👑 Jefe añadido';
+        embed.color = 0xa855f7;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👑 Jefe', value: data.targetId ? `<@${String(data.targetId).replace(/\D/g, '')}>` : '—', inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'jefe_retirado': {
+        embed.title = '👑 Jefe retirado';
+        embed.color = 0xec4899;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👑 Jefe', value: data.targetId ? `<@${String(data.targetId).replace(/\D/g, '')}>` : '—', inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'subusuario_anadido': {
+        embed.title = '👤 Sub-usuario añadido';
+        embed.color = 0x06b6d4;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Sub-usuario', value: formatMentionWithName(data.targetId, data.targetName), inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'subusuario_retirado': {
+        embed.title = '👤 Sub-usuario retirado';
+        embed.color = 0xf97316;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '👤 Sub-usuario', value: formatMentionWithName(data.targetId, data.targetName), inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'subjefe_ascendido': {
+        embed.title = '🧑‍💼 Sub-jefe ascendido';
+        embed.color = 0x14b8a6;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '🧑‍💼 Sub-jefe', value: formatMentionWithName(data.targetId, data.targetName), inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      case 'subjefe_degradado': {
+        embed.title = '🧑‍💼 Sub-jefe degradado';
+        embed.color = 0xd946ef;
+        embed.fields.push(
+          { name: '🏪 Negocio', value: bizName, inline: true },
+          { name: '🧑‍💼 Sub-jefe', value: formatMentionWithName(data.targetId, data.targetName), inline: true }
+        );
+        if (actorLine) embed.fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
+        break;
+      }
+
+      default:
+        return;
     }
 
-    const actorLine = actor
-      ? actor.discord_id && actor.discord_id !== '0'
-        ? `${actor.name} (<@${actor.discord_id}>)`
-        : actor.name
-      : 'Sistema automático';
-
-    fields.push({ name: '🛠️ Acción por', value: actorLine, inline: false });
-
-    await discordApi(`/channels/${channelId}/messages`, 'POST', {
-      embeds: [
-        {
-          title: meta.title,
-          color: meta.color,
-          fields,
-          footer: { text: 'Origen RP · Logs' },
-          timestamp: new Date().toISOString()
-        }
-      ]
+    const r = await discordApi(`/channels/${channelId}/messages`, 'POST', {
+      embeds: [embed],
+      allowed_mentions: { parse: [] }
     });
+    if (!r.ok) {
+      console.error(`Error Discord log (${eventKey} -> ${channelId}): ${r.status} ${r.data?.message || ''}`);
+    }
   } catch (err) {
     console.error(`Aviso enviando log (${eventKey}):`, err.message);
   }
 }
 
-function formatOwnerForLog(name, discordId) {
-  const cleanId = String(discordId || '').replace(/\D/g, '');
-  if (name && cleanId) return `${name} (<@${cleanId}>)`;
-  if (name) return name;
-  if (cleanId) return `<@${cleanId}>`;
-  return 'Disponible';
+async function emitAuthorityDiffLogs(oldBiz, newBiz, actor) {
+  const oldBosses = new Set([oldBiz?.owner_discord_id, oldBiz?.jefe_discord_id].filter(Boolean));
+  const newBosses = new Set([newBiz?.owner_discord_id, newBiz?.jefe_discord_id].filter(Boolean));
+
+  for (const id of newBosses) {
+    if (!oldBosses.has(id)) {
+      await sendDiscordLog('jefe_anadido', { businessName: newBiz.name, targetId: id, actor });
+    }
+  }
+  for (const id of oldBosses) {
+    if (!newBosses.has(id)) {
+      await sendDiscordLog('jefe_retirado', { businessName: newBiz.name, targetId: id, actor });
+    }
+  }
+
+  const oldSub = oldBiz?.subboss_discord_id || '';
+  const newSub = newBiz?.subboss_discord_id || '';
+  if (oldSub && oldSub !== newSub) {
+    await sendDiscordLog('subjefe_degradado', { businessName: newBiz.name, targetId: oldSub, actor });
+  }
+  if (newSub && newSub !== oldSub) {
+    await sendDiscordLog('subjefe_ascendido', { businessName: newBiz.name, targetId: newSub, actor });
+  }
 }
 
 async function checkExpiredBusinessesAndLog() {
@@ -779,9 +932,8 @@ async function checkExpiredBusinessesAndLog() {
           changed = true;
           await sendDiscordLog('negocio_expirado', {
             businessName: row.name,
-            ownerLabel: formatOwnerForLog(row.owner_name, row.owner_discord_id || row.jefe_discord_id),
-            renewalDate: row.renewal_date,
-            actor: null
+            ownerName: row.owner_name || '—',
+            renewalDate: row.renewal_date
           });
         }
       }
@@ -860,8 +1012,6 @@ function requirePrincipal(req, res, next) {
   next();
 }
 
-// Dueño, Jefe y Sub-jefe tienen todos los permisos en su negocio (canManage: true),
-// excepto Renovar y Ajustar Capital que son exclusivos de isPrincipalAdmin (owner / principal).
 async function getUserBusinessAccess(user, businessId) {
   const biz = await fetchBusinessById(businessId);
   if (!biz) return { allowed: false, biz: null };
@@ -875,27 +1025,15 @@ async function getUserBusinessAccess(user, businessId) {
   const portalEnabled = biz.portal_active === undefined ? true : Number(biz.portal_active) === 1;
 
   if (isOccupied && portalEnabled && myDiscord) {
-    if (ownerDiscord && ownerDiscord === myDiscord) {
-      return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Dueño' };
-    }
-    if (jefeDiscord && jefeDiscord === myDiscord) {
-      return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Jefe' };
-    }
-    if (subbossDiscord && subbossDiscord === myDiscord) {
-      return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Sub-jefe' };
-    }
+    if (ownerDiscord && ownerDiscord === myDiscord) return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Dueño' };
+    if (jefeDiscord && jefeDiscord === myDiscord) return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Jefe' };
+    if (subbossDiscord && subbossDiscord === myDiscord) return { allowed: true, biz, canManage: true, isPrincipalAdmin, panelRole: 'Sub-jefe' };
   }
 
   const teamMember = biz.workers.find((w) => String(w.discord_id).replace(/\D/g, '') === myDiscord) || null;
   if (teamMember && biz.status !== 'Disponible' && portalEnabled) {
     const isSubBoss = normalizeTeamRole(teamMember.role) === 'Sub-jefe';
-    return {
-      allowed: true,
-      biz,
-      canManage: isSubBoss || isPrincipalAdmin,
-      isPrincipalAdmin,
-      panelRole: isSubBoss ? 'Sub-jefe' : 'Empleado'
-    };
+    return { allowed: true, biz, canManage: isSubBoss || isPrincipalAdmin, isPrincipalAdmin, panelRole: isSubBoss ? 'Sub-jefe' : 'Empleado' };
   }
 
   if (isPrincipalAdmin) {
@@ -913,14 +1051,9 @@ async function getUserDestinations(user) {
 
   let teamRows = [];
   try {
-    const teamRes = await db.execute({
-      sql: 'SELECT business_id, role AS team_role FROM business_team WHERE discord_id = ?',
-      args: [myDiscord]
-    });
+    const teamRes = await db.execute({ sql: 'SELECT business_id, role AS team_role FROM business_team WHERE discord_id = ?', args: [myDiscord] });
     teamRows = teamRes.rows || [];
-  } catch {
-    teamRows = [];
-  }
+  } catch {}
   const teamMap = new Map(teamRows.map((r) => [Number(r.business_id), normalizeTeamRole(r.team_role)]));
 
   const bizMap = new Map();
@@ -934,29 +1067,14 @@ async function getUserDestinations(user) {
     const subbossDiscord = String(row.subboss_discord_id || '').replace(/\D/g, '');
 
     if (isOccupied && portalEnabled && myDiscord) {
-      if (ownerDiscord && ownerDiscord === myDiscord) {
-        bizMap.set(id, { id, name: row.name, role: 'Dueño', status: st.status });
-        continue;
-      }
-      if (jefeDiscord && jefeDiscord === myDiscord) {
-        bizMap.set(id, { id, name: row.name, role: 'Jefe', status: st.status });
-        continue;
-      }
-      if (subbossDiscord && subbossDiscord === myDiscord) {
-        bizMap.set(id, { id, name: row.name, role: 'Sub-jefe', status: st.status });
-        continue;
-      }
-      if (teamMap.has(id)) {
-        bizMap.set(id, { id, name: row.name, role: teamMap.get(id), status: st.status });
-      }
+      if (ownerDiscord && ownerDiscord === myDiscord) { bizMap.set(id, { id, name: row.name, role: 'Dueño', status: st.status }); continue; }
+      if (jefeDiscord && jefeDiscord === myDiscord) { bizMap.set(id, { id, name: row.name, role: 'Jefe', status: st.status }); continue; }
+      if (subbossDiscord && subbossDiscord === myDiscord) { bizMap.set(id, { id, name: row.name, role: 'Sub-jefe', status: st.status }); continue; }
+      if (teamMap.has(id)) bizMap.set(id, { id, name: row.name, role: teamMap.get(id), status: st.status });
     }
   }
 
-  return {
-    canAccessAdmin,
-    adminRole: user.role,
-    businesses: Array.from(bizMap.values())
-  };
+  return { canAccessAdmin, adminRole: user.role, businesses: Array.from(bizMap.values()) };
 }
 
 // ========================
@@ -1012,17 +1130,12 @@ app.get('/auth/discord/callback', async (req, res) => {
 
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
-      console.error('Error OAuth2 token:', tokenData);
       return res.redirect('/?auth_error=' + encodeURIComponent(`Discord rechazó el login: ${tokenData.error_description || tokenData.error || 'revisa DISCORD_CLIENT_SECRET y DISCORD_REDIRECT_URI'}`));
     }
 
-    const meRes = await fetch('https://discord.com/api/users/@me', {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` }
-    });
+    const meRes = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${tokenData.access_token}` } });
     const dUser = await meRes.json();
-    if (!meRes.ok || !dUser.id) {
-      return res.redirect('/?auth_error=' + encodeURIComponent('No se pudo leer tu perfil de Discord.'));
-    }
+    if (!meRes.ok || !dUser.id) return res.redirect('/?auth_error=' + encodeURIComponent('No se pudo leer tu perfil de Discord.'));
 
     const discordId = String(dUser.id);
     const displayName = dUser.global_name || dUser.username || `Usuario ${discordId.slice(-4)}`;
@@ -1035,9 +1148,7 @@ app.get('/auth/discord/callback', async (req, res) => {
       userId = Number(existing.rows[0].id);
       const isEnvOwner = ownerEnv !== '' && ownerEnv === discordId;
       await db.execute({
-        sql: isEnvOwner
-          ? "UPDATE users SET name = ?, avatar_url = ?, role = 'owner' WHERE id = ?"
-          : 'UPDATE users SET name = ?, avatar_url = ? WHERE id = ?',
+        sql: isEnvOwner ? "UPDATE users SET name = ?, avatar_url = ?, role = 'owner' WHERE id = ?" : 'UPDATE users SET name = ?, avatar_url = ? WHERE id = ?',
         args: [displayName, avatarUrl, userId]
       });
     } else {
@@ -1052,38 +1163,32 @@ app.get('/auth/discord/callback', async (req, res) => {
       io.emit('users:updated');
     }
 
-    // Detección inmediata al iniciar sesión: asigna todos los roles que le corresponden en Discord
     syncSingleUserRolesAcrossBusinesses(discordId).catch(() => {});
 
     const jwtToken = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: '7d' });
     res.redirect(`/?token=${encodeURIComponent(jwtToken)}`);
   } catch (err) {
-    console.error('Error callback Discord:', err);
     res.redirect('/?auth_error=' + encodeURIComponent(`Error interno conectando con Discord: ${err.message}`));
   }
 });
 
 app.get('/api/auth/me', requireAuth, async (req, res) => {
   try {
-    // Re-verifica roles del usuario en segundo plano cada vez que consulta su perfil
     syncSingleUserRolesAcrossBusinesses(req.user.discord_id).catch(() => {});
     const dest = await getUserDestinations(req.user);
     res.json({ user: req.user, destinations: dest });
   } catch (err) {
-    console.error('Error en /api/auth/me:', err);
     res.status(500).json({ error: `No se pudo cargar tu perfil: ${err.message}` });
   }
 });
 
 // ========================
-// ROLES DEL SERVIDOR DE DISCORD (DEBAJO DEL RANGO DEL BOT)
+// ROLES DEL SERVIDOR DE DISCORD
 // ========================
 
 app.get('/api/discord/roles', requireAuth, requirePrincipal, async (req, res) => {
   try {
-    if (!isBotConfigured()) {
-      return res.status(400).json({ error: 'Bot de Discord no configurado.' });
-    }
+    if (!isBotConfigured()) return res.status(400).json({ error: 'Bot de Discord no configurado.' });
 
     const [meRes, rolesRes, bizRes] = await Promise.all([
       discordApi('/users/@me'),
@@ -1091,12 +1196,8 @@ app.get('/api/discord/roles', requireAuth, requirePrincipal, async (req, res) =>
       db.execute('SELECT id, name, discord_role_id, boss_role_id FROM businesses')
     ]);
 
-    if (!meRes.ok || !meRes.data?.id) {
-      return res.status(400).json({ error: 'No se pudo identificar al bot en Discord.' });
-    }
-    if (!rolesRes.ok || !Array.isArray(rolesRes.data)) {
-      return res.status(400).json({ error: 'No se pudieron leer los roles del servidor.' });
-    }
+    if (!meRes.ok || !meRes.data?.id) return res.status(400).json({ error: 'No se pudo identificar al bot en Discord.' });
+    if (!rolesRes.ok || !Array.isArray(rolesRes.data)) return res.status(400).json({ error: 'No se pudieron leer los roles del servidor.' });
 
     const botMemberRes = await discordApi(`/guilds/${DISCORD_GUILD_ID}/members/${meRes.data.id}`);
     if (!botMemberRes.ok || !Array.isArray(botMemberRes.data?.roles)) {
@@ -1106,9 +1207,7 @@ app.get('/api/discord/roles', requireAuth, requirePrincipal, async (req, res) =>
     const botRoleIds = new Set(botMemberRes.data.roles);
     let botMaxPos = 0;
     for (const r of rolesRes.data) {
-      if (botRoleIds.has(r.id) && Number(r.position) > botMaxPos) {
-        botMaxPos = Number(r.position);
-      }
+      if (botRoleIds.has(r.id) && Number(r.position) > botMaxPos) botMaxPos = Number(r.position);
     }
 
     const usedRoleMap = new Map();
@@ -1196,16 +1295,14 @@ app.post('/api/settings/broadcast', requireAuth, requirePrincipal, async (req, r
     if (!channel_id || !title || !message) return res.status(400).json({ error: 'Indica el ID del canal de Discord, el título y el mensaje.' });
 
     const postRes = await discordApi(`/channels/${channel_id}/messages`, 'POST', {
-      embeds: [
-        {
-          title: `📢 ${title}`,
-          description: message,
-          color: 0x38bdf8,
-          fields: [{ name: '🛠️ Enviado por', value: `${req.user.name} (<@${req.user.discord_id}>)`, inline: false }],
-          footer: { text: 'Origen RP · Comunicados' },
-          timestamp: new Date().toISOString()
-        }
-      ]
+      embeds: [{
+        title: `📢 ${title}`,
+        description: message,
+        color: 0x38bdf8,
+        fields: [{ name: '🛠️ Enviado por', value: `${req.user.name} (<@${req.user.discord_id}>)`, inline: false }],
+        footer: { text: 'Origen RP · Comunicados' },
+        timestamp: new Date().toISOString()
+      }]
     });
 
     if (!postRes.ok) {
@@ -1317,7 +1414,6 @@ app.get('/api/businesses', requireAuth, requireAdminApproved, async (req, res) =
       })
     );
   } catch (err) {
-    console.error('Error cargando negocios:', err);
     res.status(500).json({ error: 'No se pudo cargar el censo de negocios.' });
   }
 });
@@ -1363,9 +1459,7 @@ app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
 
     if (discord_role_id) {
       const dupRole = await db.execute({ sql: 'SELECT id, name FROM businesses WHERE discord_role_id = ?', args: [discord_role_id] });
-      if (dupRole.rows.length > 0) {
-        return res.status(409).json({ error: `Ese rol ya está asignado a "${dupRole.rows[0].name}".` });
-      }
+      if (dupRole.rows.length > 0) return res.status(409).json({ error: `Ese rol ya está asignado a "${dupRole.rows[0].name}".` });
     }
 
     const ins = await db.execute({
@@ -1389,20 +1483,23 @@ app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
     const createdBiz = await fetchBusinessById(newId);
     const discordSync = await syncBusinessRolesWithDiscord(null, createdBiz);
 
-    const ownerLabel = formatOwnerForLog(createdBiz.owner_name, createdBiz.owner_discord_id || createdBiz.jefe_discord_id);
-    await sendDiscordLog('negocio_creado', { businessName: createdBiz.name, ownerLabel, renewalDate: createdBiz.renewal_date || '—', actor: req.user });
+    await sendDiscordLog('negocio_creado', {
+      businessName: createdBiz.name,
+      ownerName: createdBiz.owner_name || 'Disponible',
+      price: createdBiz.price,
+      renewalDate: createdBiz.renewal_date || '—',
+      bossIds: [createdBiz.owner_discord_id, createdBiz.jefe_discord_id],
+      actor: req.user
+    });
 
     if (createdBiz.status !== 'Disponible') {
-      await sendDiscordLog('negocio_entregado', { businessName: createdBiz.name, ownerLabel, renewalDate: createdBiz.renewal_date || '—', actor: req.user });
-      if (createdBiz.owner_discord_id || createdBiz.jefe_discord_id) {
-        await sendDiscordLog('jefe_anadido', { businessName: createdBiz.name, ownerLabel, renewalDate: createdBiz.renewal_date || '—', actor: req.user });
-      }
-      if (createdBiz.subboss_discord_id) {
-        await sendDiscordLog('subjefe_ascendido', {
-          businessName: createdBiz.name, ownerLabel, renewalDate: createdBiz.renewal_date || '—', actor: req.user,
-          extraField: { name: '🛡️ Sub-jefe', value: `<@${createdBiz.subboss_discord_id}>` }
-        });
-      }
+      await sendDiscordLog('negocio_entregado', {
+        businessName: createdBiz.name,
+        ownerName: createdBiz.owner_name || '—',
+        renewalDate: createdBiz.renewal_date || '—',
+        actor: req.user
+      });
+      await emitAuthorityDiffLogs(null, createdBiz, req.user);
     }
 
     await recordAudit({
@@ -1417,7 +1514,6 @@ app.post('/api/businesses', requireAuth, requirePrincipal, async (req, res) => {
     io.emit('businesses:updated');
     res.status(201).json({ id: newId, business: createdBiz, discordSync, message: 'Negocio creado correctamente.' });
   } catch (err) {
-    console.error('Error creando negocio:', err);
     res.status(500).json({ error: `Error al registrar el negocio: ${err.message}` });
   }
 });
@@ -1480,23 +1576,21 @@ app.put('/api/businesses/:id', requireAuth, requirePrincipal, async (req, res) =
     const newBiz = await fetchBusinessById(id);
     const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
 
-    const newOwnerLabel = formatOwnerForLog(newBiz.owner_name, newBiz.owner_discord_id || newBiz.jefe_discord_id);
-    const oldOwnerLabel = formatOwnerForLog(oldBiz.owner_name, oldBiz.owner_discord_id || oldBiz.jefe_discord_id);
+    const changes = buildEditChangesLines(oldBiz, newBiz);
+    if (changes.length > 0) {
+      await sendDiscordLog('negocio_editado', { businessName: newBiz.name, changes, actor: req.user });
+    }
 
     if (oldBiz.status === 'Disponible' && newBiz.status !== 'Disponible') {
-      await sendDiscordLog('negocio_entregado', { businessName: newBiz.name, ownerLabel: newOwnerLabel, renewalDate: newBiz.renewal_date || '—', actor: req.user });
-      if (newBiz.owner_discord_id || newBiz.jefe_discord_id) {
-        await sendDiscordLog('jefe_anadido', { businessName: newBiz.name, ownerLabel: newOwnerLabel, renewalDate: newBiz.renewal_date || '—', actor: req.user });
-      }
-    } else {
-      await sendDiscordLog('negocio_editado', { businessName: newBiz.name, ownerLabel: newOwnerLabel, renewalDate: newBiz.renewal_date || '—', actor: req.user });
-      if (oldBiz.owner_discord_id && oldBiz.owner_discord_id !== newBiz.owner_discord_id) {
-        await sendDiscordLog('jefe_retirado', { businessName: newBiz.name, ownerLabel: oldOwnerLabel, renewalDate: newBiz.renewal_date || '—', actor: req.user });
-      }
-      if (newBiz.owner_discord_id && oldBiz.owner_discord_id !== newBiz.owner_discord_id) {
-        await sendDiscordLog('jefe_anadido', { businessName: newBiz.name, ownerLabel: newOwnerLabel, renewalDate: newBiz.renewal_date || '—', actor: req.user });
-      }
+      await sendDiscordLog('negocio_entregado', {
+        businessName: newBiz.name,
+        ownerName: newBiz.owner_name || '—',
+        renewalDate: newBiz.renewal_date || '—',
+        actor: req.user
+      });
     }
+
+    await emitAuthorityDiffLogs(oldBiz, newBiz, req.user);
 
     await recordAudit({
       user: req.user,
@@ -1532,7 +1626,7 @@ app.post('/api/businesses/:id/renew', requireAuth, requirePrincipal, async (req,
 
     await sendDiscordLog('negocio_renovado', {
       businessName: newBiz.name,
-      ownerLabel: formatOwnerForLog(newBiz.owner_name, newBiz.owner_discord_id || newBiz.jefe_discord_id),
+      ownerName: newBiz.owner_name || '—',
       renewalDate: newRenewal,
       actor: req.user
     });
@@ -1574,8 +1668,25 @@ app.post('/api/businesses/:id/liberate', requireAuth, requirePrincipal, async (r
     const newBiz = await fetchBusinessById(id);
     const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
 
-    const oldOwnerLabel = formatOwnerForLog(oldBiz.owner_name, oldBiz.owner_discord_id || oldBiz.jefe_discord_id);
-    await sendDiscordLog('negocio_liberado', { businessName: newBiz.name, ownerLabel: oldOwnerLabel, renewalDate: oldBiz.renewal_date || '—', actor: req.user });
+    const affectedIds = [
+      oldBiz.owner_discord_id,
+      oldBiz.jefe_discord_id,
+      oldBiz.subboss_discord_id,
+      ...(oldBiz.workers || []).map((w) => w.discord_id)
+    ].filter(Boolean);
+
+    await sendDiscordLog('negocio_liberado', {
+      businessName: newBiz.name,
+      ownerName: oldBiz.owner_name || '—',
+      affectedIds,
+      actor: req.user
+    });
+
+    await emitAuthorityDiffLogs(oldBiz, newBiz, req.user);
+    for (const w of oldBiz.workers || []) {
+      const evKey = normalizeTeamRole(w.role) === 'Sub-jefe' ? 'subjefe_degradado' : 'subusuario_retirado';
+      await sendDiscordLog(evKey, { businessName: newBiz.name, targetId: w.discord_id, targetName: w.name, actor: req.user });
+    }
 
     await recordAudit({
       user: req.user,
@@ -1635,6 +1746,28 @@ app.put('/api/businesses/:id/roles-staff', requireAuth, requirePrincipal, async 
     await syncTeamTable(id, manual_available ? [] : workers);
     const newBiz = await fetchBusinessById(id);
     const discordSync = await syncBusinessRolesWithDiscord(oldBiz, newBiz);
+
+    await emitAuthorityDiffLogs(oldBiz, newBiz, req.user);
+
+    const oldMap = new Map((oldBiz.workers || []).map((w) => [w.discord_id, w]));
+    const newMap = new Map((newBiz.workers || []).map((w) => [w.discord_id, w]));
+
+    for (const [dId, w] of newMap.entries()) {
+      const prev = oldMap.get(dId);
+      if (!prev) {
+        const key = normalizeTeamRole(w.role) === 'Sub-jefe' ? 'subjefe_ascendido' : 'subusuario_anadido';
+        await sendDiscordLog(key, { businessName: newBiz.name, targetId: dId, targetName: w.name, actor: req.user });
+      } else if (normalizeTeamRole(prev.role) !== normalizeTeamRole(w.role)) {
+        const key = normalizeTeamRole(w.role) === 'Sub-jefe' ? 'subjefe_ascendido' : 'subjefe_degradado';
+        await sendDiscordLog(key, { businessName: newBiz.name, targetId: dId, targetName: w.name, actor: req.user });
+      }
+    }
+    for (const [dId, prev] of oldMap.entries()) {
+      if (!newMap.has(dId)) {
+        const key = normalizeTeamRole(prev.role) === 'Sub-jefe' ? 'subjefe_degradado' : 'subusuario_retirado';
+        await sendDiscordLog(key, { businessName: newBiz.name, targetId: dId, targetName: prev.name, actor: req.user });
+      }
+    }
 
     await recordAudit({
       user: req.user,
@@ -1762,7 +1895,6 @@ app.get('/api/panel/:id/overview', requireAuth, async (req, res) => {
   }
 });
 
-// AJUSTE DE CAPITAL: EXCLUSIVO PARA ENCARGADO PRINCIPAL / OWNER
 app.post('/api/panel/:id/capital', requireAuth, requirePrincipal, async (req, res) => {
   try {
     const businessId = Number(req.params.id);
@@ -2073,10 +2205,9 @@ app.post('/api/panel/:id/team', requireAuth, async (req, res) => {
 
     await sendDiscordLog(role === 'Sub-jefe' ? 'subjefe_ascendido' : 'subusuario_anadido', {
       businessName: newBiz.name,
-      ownerLabel: formatOwnerForLog(newBiz.owner_name, newBiz.owner_discord_id || newBiz.jefe_discord_id),
-      renewalDate: newBiz.renewal_date || '—',
-      actor: req.user,
-      extraField: { name: role === 'Sub-jefe' ? '🛡️ Sub-jefe' : '👤 Empleado', value: `${name || 'Miembro'} (<@${discord_id}>)` }
+      targetId: discord_id,
+      targetName: name,
+      actor: req.user
     });
 
     await recordAudit({
@@ -2118,10 +2249,9 @@ app.patch('/api/panel/:id/team/:discordId/role', requireAuth, async (req, res) =
 
     await sendDiscordLog(nextRole === 'Sub-jefe' ? 'subjefe_ascendido' : 'subjefe_degradado', {
       businessName: newBiz.name,
-      ownerLabel: formatOwnerForLog(newBiz.owner_name, newBiz.owner_discord_id || newBiz.jefe_discord_id),
-      renewalDate: newBiz.renewal_date || '—',
-      actor: req.user,
-      extraField: { name: '🛡️ Cambio de rango', value: `${target.name || 'Miembro'} (<@${targetDiscordId}>): ${target.role} → ${nextRole}` }
+      targetId: targetDiscordId,
+      targetName: target.name,
+      actor: req.user
     });
 
     io.emit('panel:updated', { businessId });
@@ -2150,10 +2280,9 @@ app.delete('/api/panel/:id/team/:discordId', requireAuth, async (req, res) => {
     const isSub = removedMember && normalizeTeamRole(removedMember.role) === 'Sub-jefe';
     await sendDiscordLog(isSub ? 'subjefe_degradado' : 'subusuario_retirado', {
       businessName: newBiz.name,
-      ownerLabel: formatOwnerForLog(newBiz.owner_name, newBiz.owner_discord_id || newBiz.jefe_discord_id),
-      renewalDate: newBiz.renewal_date || '—',
-      actor: req.user,
-      extraField: { name: isSub ? '🛡️ Sub-jefe retirado' : '👤 Empleado retirado', value: `${removedMember?.name || 'Miembro'} (<@${targetDiscordId}>)` }
+      targetId: targetDiscordId,
+      targetName: removedMember?.name || '',
+      actor: req.user
     });
 
     io.emit('panel:updated', { businessId });
@@ -2551,10 +2680,8 @@ initDB()
     await ensureSchema();
     server.listen(PORT, () => {
       console.log(`🚀 Panel Dual de Negocios corriendo en el puerto ${PORT}`);
-      // Auto-detección de roles para miembros nuevos o que entran al servidor
       setTimeout(autoSyncAllActiveMembersRoles, 10000);
       setInterval(autoSyncAllActiveMembersRoles, 2 * 60 * 1000);
-      // Revisión de negocios expirados para logs
       setTimeout(checkExpiredBusinessesAndLog, 20000);
       setInterval(checkExpiredBusinessesAndLog, 15 * 60 * 1000);
     });
